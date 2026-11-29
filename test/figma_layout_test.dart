@@ -200,5 +200,7 @@ void main() {
     await tester.tap(find.text('Cards'));
     await tester.pump();
     expect(find.text('Cards'), findsWidgets); // title switched
+    // Let the cards / circle / best card loads (mock delay) finish.
+    await tester.pump(const Duration(seconds: 1));
   });
 }

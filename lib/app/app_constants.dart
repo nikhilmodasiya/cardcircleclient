@@ -10,4 +10,19 @@ class AppConstants {
   /// Wait this long after the last key press before checking the username.
   static const Duration usernameDebounce = Duration(milliseconds: 1500);
   static const String privacyVersion = '1';
+
+  /// true = use mock data (no API yet). Flip each one to false when its
+  /// backend API is ready; nothing else in the app needs to change.
+  static const bool mockCardsApi = true; // my cards, catalog, Gmail import
+  static const bool mockCircleApi = true; // contacts, follow, circle summary
+  static const bool mockBestCardApi = true; // "Best card for the bill"
+
+  /// Fake network delay for the mock repos, so loaders show like real calls.
+  static const Duration mockDelay = Duration(milliseconds: 400);
+
+  /// Wait this long after the last key press before searching.
+  static const Duration searchDebounce = Duration(milliseconds: 300);
+
+  /// How often to ask the server for Gmail import progress.
+  static const Duration gmailPollInterval = Duration(milliseconds: 1500);
 }

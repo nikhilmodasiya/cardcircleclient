@@ -6,6 +6,8 @@ import '../features/auth/provider/auth_provider.dart';
 import '../features/auth/screens/create_profile_screen.dart';
 import '../features/auth/screens/login_screen.dart';
 import '../features/auth/screens/otp_screen.dart';
+import '../features/cards/screens/add_cards_screen.dart';
+import '../features/circle/screens/build_circle_screen.dart';
 import '../features/config/screens/force_update_screen.dart';
 import '../features/dashboard/screens/dashboard_screen.dart';
 import '../features/onboarding/screens/onboarding_screen.dart';
@@ -70,6 +72,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingScreen()),
       GoRoute(path: '/dashboard', builder: (_, _) => const DashboardScreen()),
       GoRoute(path: '/profile', builder: (_, _) => const ProfileScreen()),
+      GoRoute(path: '/add-cards', builder: (_, _) => const AddCardsScreen()),
+      GoRoute(
+        path: '/build-circle',
+        builder: (_, _) => const BuildCircleScreen(),
+      ),
     ],
   );
 });

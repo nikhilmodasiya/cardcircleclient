@@ -131,6 +131,119 @@ class AppStrings {
   static const String buildYourCircle = 'Build your circle';
   static const String buildYourCircleBody =
       'Add the people you eat, shop and travel with';
+  static const String cardAddedTapToChange = 'card added · tap to change';
+  static const String cardsAddedTapToChange = 'cards added · tap to change';
+
+  // Home (all set)
+  static const String youreAllSet = "You're all set";
+  static const String allSetCardInWallet = 'card in your wallet';
+  static const String allSetCardsInWallet = 'cards in your wallet';
+  static const String allSetBody =
+      "and your circle is ready. At the next bill, we'll tell you whose card to use.";
+  static const String tryItOnABill = 'Try it on a bill';
+  static const String close = 'Close';
+  static const String yourCircle = 'Your circle';
+  static const String cardsAcross = 'cards across';
+  static const String friend = 'friend';
+  static const String friends = 'friends';
+  static const String requestsPending = 'requests pending';
+  static const String requestPending = 'request pending';
+  static const String peopleWantToFollow = 'people want to follow you';
+  static const String personWantsToFollow = 'person wants to follow you';
+  static const String review = 'Review';
+  static const String exploreYourCircle = 'Explore your circle';
+
+  // Best card for the bill
+  static const String bestCardForTheBill = 'Best card for the bill';
+  static const String whereIsTheBill = 'Where is the bill? Store or app';
+  static const String popularStores = 'Popular stores';
+  static const String noStoresFound = 'No stores found';
+  static const String back = 'back';
+  static const String scanBillSoon = 'Scanning a bill is coming soon';
+
+  // Add cards
+  static const String setUpCards = 'Set up · cards';
+  static const String addCardsSubtitle =
+      'We only need the card name. Never the number.';
+  static const String fetchFromGmail = 'Fetch from Gmail';
+  static const String fromYourBankEmails = 'From your bank emails';
+  static const String connect = 'Connect';
+  static const String orSearchAndAdd = 'Or search and add';
+  static const String missingOneSearch = 'Missing one? Search for it';
+  static const String searchBankOrCard = 'Search bank or card';
+  static const String searchCardHelper =
+      'Type a bank or card name, like HDFC or Millennia.';
+  static const String noCardsFound = 'No cards match your search';
+  static const String add = 'Add';
+  static const String added = 'Added';
+  static const String addACardToContinue = 'Add a card to continue';
+  static const String noCardSkip = "I don't have a card yet · Skip";
+  static const String done = 'Done';
+  static const String readingYourInbox = 'Reading your inbox';
+  static const String findingBankEmails = 'Finding bank emails';
+  static const String cardsWillShowHere =
+      'Cards will show here as we find them';
+  static const String notifyMeWhenDone = 'Notify me when it’s done';
+  static const String noNeedToWait = 'No need to wait on this screen.';
+  static const String continueNotifyMe = 'Continue, notify me when done';
+  static const String willNotifyYou =
+      "We'll let you know when your cards are ready";
+  static const String whileYouWait = 'While you wait';
+  static const String didYouKnow = 'Did you know';
+  static const String cardsFoundInGmail = 'found in Gmail';
+  static const String cardFound = 'card';
+  static const String cardsFound = 'cards';
+  static const String checkTheList = 'Check the list. Add or remove any.';
+  static const String disconnect = 'Disconnect';
+  static const String yourCards = 'Your cards';
+  static const String foundInGmail = 'Found in Gmail';
+  static const String addedByYou = 'Added by you';
+  static const String cardNetwork = 'Card network';
+  static const String cardVariant = 'Variant';
+  static const String save = 'Save';
+  static const String fetchYourCardsFromGmail = 'Fetch your cards from Gmail';
+  static const String gmailSheetBody =
+      'We find card statement emails from banks and add those cards for you.';
+  static const String weRead = 'We read';
+  static const String weReadBody =
+      'Bank statement emails: card name and last 4 digits.';
+  static const String weNeverRead = 'We never read';
+  static const String weNeverReadBody =
+      'Personal mail, OTPs or full card numbers.';
+  static const String youStayInControl = 'You stay in control';
+  static const String youStayInControlBody =
+      'Disconnect anytime. Nothing is shared with your circle.';
+  static const String continueWithGoogle = 'Continue with Google';
+  static const String noThanksManual = "No thanks, I'll add manually";
+
+  // Build circle
+  static const String stepTwoOfTwo = 'Step 2 of 2';
+  static const String buildCircleSubtitle =
+      'Add the people you eat, shop and travel with. '
+      'We tell you whose card to use.';
+  static const String usernameOrPhone = 'Username or phone number';
+  static const String syncContacts = 'Sync contacts';
+  static const String syncContactsBody =
+      'See who is already here. You pick who to follow.';
+  static const String sync = 'Sync';
+  static const String inviteWithLink = 'Invite with a link';
+  static const String inviteWithLinkBody = 'For friends who are not here yet';
+  static const String circleFootnote =
+      'People join your circle once they approve your follow request.';
+  static const String fromYourContacts = 'From your contacts';
+  static const String searchResults = 'Search results';
+  static const String noPeopleFound = 'No one found. Invite them with a link.';
+  static const String requested = 'requested';
+  static const String requestedButton = 'Requested';
+  static const String follow = 'Follow';
+  static const String invite = 'Invite';
+  static const String invited = 'Invited';
+  static const String notOnCardCircleYet = 'Not on CardCircle yet';
+  static const String swipeToEnter = 'Swipe to enter CardCircle';
+  static const String inviteMessage =
+      'Join me on CardCircle. We pick the best card at every bill: ';
+  static const String contactsPermissionDenied =
+      'Please allow contacts access in Settings to find your friends';
 
   // Force update
   static const String updateRequired = 'Update required';

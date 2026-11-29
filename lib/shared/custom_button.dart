@@ -23,6 +23,7 @@ class CustomButton extends StatelessWidget {
   final BorderSide? border;
   final IconData? icon;
   final IconData? trailingIcon;
+  final double borderRadius;
 
   const CustomButton({
     super.key,
@@ -42,6 +43,7 @@ class CustomButton extends StatelessWidget {
     this.border,
     this.icon,
     this.trailingIcon,
+    this.borderRadius = 10,
   });
 
   @override
@@ -53,7 +55,7 @@ class CustomButton extends StatelessWidget {
         border: border == null ? null : Border.fromBorderSide(border!),
         color: isEnabled ? btnColor : disabledColor,
         shape: BoxShape.rectangle,
-        borderRadius: BorderRadius.circular(10.0),
+        borderRadius: BorderRadius.circular(borderRadius),
       ),
       child: Material(
         color: isEnabled && gradient != null
@@ -61,11 +63,11 @@ class CustomButton extends StatelessWidget {
             : isEnabled
             ? btnColor
             : disabledColor,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(borderRadius),
         child: InkWell(
           splashColor: AppColors.colorWhite.withAlpha(40),
           highlightColor: AppColors.colorWhite.withAlpha(10),
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(borderRadius),
           onTap: isEnabled && !showLoader ? action : null,
           child: SizedBox(
             height: height,

@@ -8,8 +8,9 @@ import '../../../app/app_strings.dart' show AppStrings;
 import '../../../shared/initials_avatar.dart' show InitialsAvatar;
 import '../../../shared/profile_photo.dart' show ProfilePhoto;
 
-/// Figma "06 · Home" (new user, no cards yet):
-/// blue welcome card with 0/2 progress + "Add your cards" / "Build your circle".
+/// Figma "06 · Home" (setup not finished):
+/// blue welcome card with 0/2 progress + "Add your cards" / "Build your circle",
+/// then [footer] (e.g. "Best card for the bill" once a card is added).
 class HomeSetupView extends StatelessWidget {
   const HomeSetupView({
     super.key,
@@ -17,20 +18,24 @@ class HomeSetupView extends StatelessWidget {
     required this.initials,
     required this.photoUrl,
     required this.stepsDone,
-    required this.cardsDone,
+    required this.cardCount,
     required this.circleDone,
     required this.onAddCards,
     required this.onBuildCircle,
+    this.footer = const [],
   });
 
   final String firstName;
   final String initials;
   final String? photoUrl;
   final int stepsDone; // 0..2
-  final bool cardsDone;
+  final int cardCount; // step 1 done when > 0
   final bool circleDone;
   final VoidCallback onAddCards;
   final VoidCallback onBuildCircle;
+  final List<Widget> footer;
+
+  bool get cardsDone => cardCount > 0;
 
   static const int _totalSteps = 2;
 
@@ -52,7 +57,9 @@ class HomeSetupView extends StatelessWidget {
         _StepCard(
           step: 1,
           title: AppStrings.addYourCards,
-          body: AppStrings.addYourCardsBody,
+          body: cardsDone
+              ? '$cardCount ${cardCount == 1 ? AppStrings.cardAddedTapToChange : AppStrings.cardsAddedTapToChange}'
+              : AppStrings.addYourCardsBody,
           illustration: const _CardsIllustration(),
           isDone: cardsDone,
           onTap: onAddCards,
@@ -69,6 +76,7 @@ class HomeSetupView extends StatelessWidget {
           isDone: circleDone,
           onTap: onBuildCircle,
         ),
+        ...footer,
       ],
     );
   }
@@ -280,10 +288,15 @@ class _StepCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(22),
-        side: const BorderSide(color: AppColors.borderColor),
+        side: BorderSide(
+          color: isDone
+              ? AppColors.colorGreen.withAlpha(140)
+              : AppColors.borderColor,
+          width: isDone ? 1.5 : 1,
+        ),
       ),
       child: InkWell(
-        onTap: isDone ? null : onTap,
+        onTap: onTap, // done steps can still be opened to change
         child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 16, 14, 16),
           child: Row(
@@ -296,8 +309,10 @@ class _StepCard extends StatelessWidget {
                   children: [
                     Text(
                       '${AppStrings.step} $step',
-                      style: const TextStyle(
-                        color: AppColors.primaryColor,
+                      style: TextStyle(
+                        color: isDone
+                            ? AppColors.colorGreen
+                            : AppColors.primaryColor,
                         fontSize: 11,
                         letterSpacing: 0.6,
                         fontWeight: FontWeight.w800,

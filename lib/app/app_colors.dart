@@ -15,5 +15,12 @@ class AppColors {
   static const Color borderColor = Color(0xFFD8E1EA);
   static const Color dividerColor = Color(0xFFE6E8EC);
 
+  // Tints used by the setup / home cards.
+  static const Color primaryTint = Color(0xFFDDE4FB); // light blue tile
+  static const Color successTint = Color(0xFFD9EADF); // light green tile
+  static const Color greyChip = Color(0xFFE9E8E3); // "Requested" / "Invite"
+  static const Color searchFill = Color(0xFFE9E8E3); // grey search box
+  static const Color cashbackGreen = Color(0xFF16A34A);
+
   static const Color colorTransparent = Color(0x00000000);
 }
