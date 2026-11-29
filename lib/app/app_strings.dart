@@ -1,0 +1,70 @@
+class AppStrings {
+  static const String appName = 'CardCircle';
+
+  // Login
+  static const String welcomeMessageLogin1 = 'Welcome to';
+  static const String welcomeMessageLogin2 = 'Card';
+  static const String welcomeMessageLogin3 = 'Circle';
+  static const String loginSubtitle =
+      'Log in with your number. Your circle stays private. '
+      'We never show your card numbers to anyone.';
+  static const String mobileNumber = 'Mobile number';
+  static const String mobileNumberHint = '9876543210';
+  static const String continueText = 'Continue';
+  static const String termsPrefix = 'By continuing you agree to our ';
+  static const String terms = 'Terms';
+  static const String and = ' and ';
+  static const String privacyPolicy = 'Privacy Policy';
+  static const String enterValidMobile =
+      'Please enter a valid 10 digit mobile number';
+
+  // OTP
+  static const String verifyYourNumber = 'Verify your number';
+  static const String codeSentTo = 'Code sent to ';
+  static const String resendIn = 'Resend in';
+  static const String resendCode = 'Resend code';
+  static const String verifyAndContinue = 'Verify & continue';
+  static const String enterValidOtp = 'Please enter the 6 digit code';
+
+  // Create profile
+  static const String createProfile = 'Create your profile';
+  static const String createProfileSubtitle = 'This is what your circle sees.';
+  static const String fullName = 'Full name';
+  static const String fullNameHint = 'Aarav Mehta';
+  static const String username = 'Username';
+  static const String usernameHint = 'aarav';
+  static const String usernameHelper =
+      'Friends can find you by this or your phone number.';
+  static const String available = 'Available';
+  static const String taken = 'Taken';
+  static const String usernameTaken = 'This username is taken';
+  static const String suggested = 'Suggested:';
+  static const String email = 'Email';
+  static const String emailHint = 'aarav@email.com';
+  static const String dob = 'Date of birth';
+  static const String dobHint = 'mm/dd/yyyy';
+  static const String dobHelper =
+      'We use it to suggest cards you can apply for. '
+      'Your circle never sees it.';
+  static const String invalidUsername =
+      '3-30 characters: lowercase letters, numbers, . or _';
+  static const String invalidName = 'Please enter your name';
+  static const String invalidEmail = 'Please enter a valid email';
+  static const String invalidDob = 'Please select your date of birth';
+
+  // Dashboard
+  static const String dashboard = 'Dashboard';
+  static const String hello = 'Hello';
+  static const String logout = 'Log out';
+  static const String deleteAccount = 'Delete account';
+  static const String deleteAccountTitle = 'Delete your account?';
+  static const String deleteAccountBody =
+      'Your account will be deleted after 30 days. '
+      'Log in again before then to keep it.';
+  static const String cancel = 'Cancel';
+  static const String delete = 'Delete';
+
+  // Common
+  static const String sessionExpired =
+      'Your session expired. Please sign in again.';
+}

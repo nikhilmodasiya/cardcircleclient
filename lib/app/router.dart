@@ -1,0 +1,55 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../features/auth/provider/auth_provider.dart';
+import '../features/auth/screens/create_profile_screen.dart';
+import '../features/auth/screens/login_screen.dart';
+import '../features/auth/screens/otp_screen.dart';
+import '../features/dashboard/screens/dashboard_screen.dart';
+
+/// Screens only for logged-out users / onboarding.
+const _authRoutes = ['/splash', '/login', '/otp', '/create-profile'];
+
+final routerProvider = Provider<GoRouter>((ref) {
+  // Re-run `redirect` only when auth status changes (not on every keystroke).
+  final status = ValueNotifier<AuthStatus>(ref.read(authProvider).status);
+  ref.listen<AuthStatus>(
+    authProvider.select((s) => s.status),
+    (_, next) => status.value = next,
+  );
+  ref.onDispose(status.dispose);
+
+  return GoRouter(
+    initialLocation: '/splash',
+    refreshListenable: status,
+    redirect: (context, state) {
+      final loc = state.matchedLocation;
+
+      switch (status.value) {
+        case AuthStatus.checking:
+          return loc == '/splash' ? null : '/splash';
+        case AuthStatus.loggedOut:
+          return (loc == '/login' || loc == '/otp') ? null : '/login';
+        case AuthStatus.needsProfile:
+          return loc == '/create-profile' ? null : '/create-profile';
+        case AuthStatus.loggedIn:
+          return _authRoutes.contains(loc) ? '/dashboard' : null;
+      }
+    },
+    routes: [
+      GoRoute(
+        path: '/splash',
+        builder: (_, _) =>
+            const Scaffold(body: Center(child: CircularProgressIndicator())),
+      ),
+      GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
+      GoRoute(path: '/otp', builder: (_, _) => const OtpScreen()),
+      GoRoute(
+        path: '/create-profile',
+        builder: (_, _) => const CreateProfileScreen(),
+      ),
+      GoRoute(path: '/dashboard', builder: (_, _) => const DashboardScreen()),
+    ],
+  );
+});
