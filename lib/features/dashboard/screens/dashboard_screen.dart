@@ -1,54 +1,98 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/svg.dart' show SvgPicture;
 
 import '../../../app/app_colors.dart' show AppColors;
 import '../../../app/app_strings.dart' show AppStrings;
-import '../../../shared/custom_button.dart' show CustomButton;
 import '../../auth/provider/auth_provider.dart';
+import '../provider/dashboard_provider.dart';
+import '../widgets/dashboard_app_bar.dart';
+import '../widgets/dashboard_bottom_bar.dart';
 
+/// Dashboard shell: header + floating bottom tab bar (Figma "06 · Home").
+/// Tab contents are placeholders for now.
+/// No variables here: values come from dashboardProvider / authProvider.
 class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final auth = ref.watch(authProvider);
-    final authNotifier = ref.read(authProvider.notifier);
+    final dashboard = ref.watch(dashboardProvider);
+    final dashboardNotifier = ref.read(dashboardProvider.notifier);
+    final user = ref.watch(authProvider.select((s) => s.user));
 
     return Scaffold(
-      appBar: AppBar(title: const Text(AppStrings.dashboard)),
+      extendBody: true, // content scrolls behind the floating tab bar
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                '${AppStrings.hello}, ${auth.user?.name ?? ''}',
-                style: const TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                ),
+        bottom: false,
+        child: Column(
+          children: [
+            DashboardAppBar(
+              title: dashboard.tab.label,
+              initials: _initials(user?.name),
+              unreadNotifications: dashboard.unreadNotifications,
+              onBellTap: () {}, // notifications screen comes later
+              onAvatarTap: () => _showAccountSheet(context, ref),
+            ),
+            Expanded(
+              // IndexedStack keeps each tab's scroll position.
+              child: IndexedStack(
+                index: dashboard.tab.index,
+                children: [
+                  for (final tab in DashboardTab.values) _TabPlaceholder(tab),
+                ],
               ),
-              const Spacer(),
-              CustomButton(
-                cMargin: EdgeInsets.zero,
-                text: AppStrings.logout,
-                icon: Icons.logout,
-                showLoader: auth.isLoading,
-                action: authNotifier.logout,
+            ),
+          ],
+        ),
+      ),
+      bottomNavigationBar: DashboardBottomBar(
+        selected: dashboard.tab,
+        onSelected: dashboardNotifier.selectTab,
+      ),
+    );
+  }
+
+  /// "Aarav Mehta" -> "AM"
+  String _initials(String? name) {
+    final parts = (name ?? '').trim().split(RegExp(r'\s+'));
+    final letters = parts.where((p) => p.isNotEmpty).take(2).map((p) => p[0]);
+    return letters.isEmpty ? '?' : letters.join().toUpperCase();
+  }
+
+  /// Avatar tap -> Log out / Delete account.
+  void _showAccountSheet(BuildContext context, WidgetRef ref) {
+    final authNotifier = ref.read(authProvider.notifier);
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.logout),
+              title: const Text(AppStrings.logout),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                authNotifier.logout();
+              },
+            ),
+            ListTile(
+              leading: const Icon(
+                Icons.delete_outline,
+                color: AppColors.colorRed,
               ),
-              const SizedBox(height: 12),
-              TextButton(
-                onPressed: auth.isLoading
-                    ? null
-                    : () => _confirmDelete(context, authNotifier),
-                child: const Text(
-                  AppStrings.deleteAccount,
-                  style: TextStyle(color: AppColors.colorRed),
-                ),
+              title: const Text(
+                AppStrings.deleteAccount,
+                style: TextStyle(color: AppColors.colorRed),
               ),
-            ],
-          ),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                _confirmDelete(context, authNotifier);
+              },
+            ),
+          ],
         ),
       ),
     );
@@ -79,5 +123,28 @@ class DashboardScreen extends ConsumerWidget {
       ),
     );
     if (confirmed == true) authNotifier.deleteAccount();
+  }
+}
+
+/// Replace with the real tab screens later.
+class _TabPlaceholder extends StatelessWidget {
+  const _TabPlaceholder(this.tab);
+  final DashboardTab tab;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SvgPicture.asset(tab.iconPath, width: 40, height: 40),
+          const SizedBox(height: 8),
+          Text(
+            '${tab.label} — ${AppStrings.comingSoon}',
+            style: const TextStyle(color: AppColors.textHint),
+          ),
+        ],
+      ),
+    );
   }
 }

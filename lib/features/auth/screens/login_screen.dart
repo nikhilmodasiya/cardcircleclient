@@ -1,14 +1,18 @@
+import 'package:flutter/gestures.dart' show TapGestureRecognizer;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/app_colors.dart' show AppColors;
+import '../../../app/app_dimens.dart' show AppDimens;
 import '../../../app/app_strings.dart' show AppStrings;
 import '../../../shared/custom_button.dart' show CustomButton;
 import '../../../shared/mobile_number_field.dart' show MobileNumberField;
+import '../../config/provider/config_provider.dart';
 import '../provider/auth_provider.dart';
 
 /// Figma "02 · Login". No variables here: everything comes from authProvider.
+/// Spacing below = Figma positions (frame 390 x 844, status bar 47).
 class LoginScreen extends ConsumerWidget {
   const LoginScreen({super.key});
 
@@ -20,23 +24,28 @@ class LoginScreen extends ConsumerWidget {
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
+          padding: const EdgeInsets.fromLTRB(
+            AppDimens.screenPadding,
+            33, // logo at y=80
+            AppDimens.screenPadding,
+            24,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const _AppLogo(),
-              const SizedBox(height: 24),
+              const SizedBox(height: 20),
               const _WelcomeTitle(),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
               const Text(
                 AppStrings.loginSubtitle,
                 style: TextStyle(
                   color: AppColors.textHint,
-                  fontSize: 14,
-                  height: 1.4,
+                  fontSize: 15,
+                  height: 1.47, // 2 lines = 44px
                 ),
               ),
-              const SizedBox(height: 32),
+              const SizedBox(height: 30),
               MobileNumberField(
                 controller: authNotifier.mobileController,
                 enabled: !auth.isLoading,
@@ -45,7 +54,7 @@ class LoginScreen extends ConsumerWidget {
                 onChanged: authNotifier.onMobileChanged,
                 onSubmitted: (_) => _sendOtp(context, authNotifier),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 20),
               CustomButton(
                 cMargin: EdgeInsets.zero,
                 text: AppStrings.continueText,
@@ -55,7 +64,7 @@ class LoginScreen extends ConsumerWidget {
                 showLoader: auth.isLoading,
                 action: () => _sendOtp(context, authNotifier),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 28),
               const _TermsText(),
             ],
           ),
@@ -80,11 +89,11 @@ class _AppLogo extends StatelessWidget {
     return Align(
       alignment: Alignment.centerLeft,
       child: Container(
-        width: 44,
-        height: 44,
+        width: 52,
+        height: 52,
         decoration: BoxDecoration(
           color: AppColors.primaryColor,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(14),
         ),
         child: const Icon(
           Icons.radio_button_checked,
@@ -101,8 +110,8 @@ class _WelcomeTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const style = TextStyle(
-      fontSize: 30,
-      height: 1.15,
+      fontSize: 32,
+      height: 1.12, // 2 lines = 74px
       fontWeight: FontWeight.bold,
       color: AppColors.colorBlack,
     );
@@ -122,8 +131,26 @@ class _WelcomeTitle extends StatelessWidget {
   }
 }
 
-class _TermsText extends StatelessWidget {
+/// Terms / Privacy Policy open the URLs from GET /config.
+class _TermsText extends ConsumerStatefulWidget {
   const _TermsText();
+
+  @override
+  ConsumerState<_TermsText> createState() => _TermsTextState();
+}
+
+class _TermsTextState extends ConsumerState<_TermsText> {
+  late final _termsTap = TapGestureRecognizer()
+    ..onTap = ref.read(configProvider.notifier).openTerms;
+  late final _privacyTap = TapGestureRecognizer()
+    ..onTap = ref.read(configProvider.notifier).openPrivacy;
+
+  @override
+  void dispose() {
+    _termsTap.dispose();
+    _privacyTap.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -132,12 +159,17 @@ class _TermsText extends StatelessWidget {
       fontWeight: FontWeight.w600,
     );
     return Text.rich(
-      const TextSpan(
+      TextSpan(
         text: AppStrings.termsPrefix,
         children: [
-          TextSpan(text: AppStrings.terms, style: bold),
-          TextSpan(text: AppStrings.and),
-          TextSpan(text: AppStrings.privacyPolicy, style: bold),
+          TextSpan(text: AppStrings.terms, style: bold, recognizer: _termsTap),
+          const TextSpan(text: AppStrings.and),
+          TextSpan(
+            text: AppStrings.privacyPolicy,
+            style: bold,
+            recognizer: _privacyTap,
+          ),
+          const TextSpan(text: '.'),
         ],
       ),
       textAlign: TextAlign.center,

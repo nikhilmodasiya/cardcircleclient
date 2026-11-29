@@ -44,16 +44,19 @@ class AuthRepo {
   Future<Either<VerifyResponse, ApiError>> verifyOtp({
     required String challengeId,
     required String code,
+    required String termsVersion, // from GET /config
+    required String privacyVersion,
   }) async {
     final installId = await _storage.installId();
+    final device = await DeviceInfo.toJson(installId: installId);
     final result = await _handle(
       () => _service.verifyOtp(
         challengeId: challengeId,
         code: code,
-        device: DeviceInfo.toJson(installId: installId),
+        device: device,
         consents: [
-          {'kind': 'terms', 'version': AppConstants.termsVersion},
-          {'kind': 'privacy', 'version': AppConstants.privacyVersion},
+          {'kind': 'terms', 'version': termsVersion},
+          {'kind': 'privacy', 'version': privacyVersion},
         ],
       ),
       VerifyResponse.fromJson,

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/app_colors.dart' show AppColors;
 import '../../../app/app_constants.dart' show AppConstants;
+import '../../../app/app_dimens.dart' show AppDimens;
 import '../../../app/app_strings.dart' show AppStrings;
 import '../../../shared/circle_back_button.dart' show CircleBackButton;
 import '../../../shared/custom_button.dart' show CustomButton;
@@ -27,23 +28,29 @@ class OtpScreen extends ConsumerWidget {
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+          padding: const EdgeInsets.fromLTRB(
+            AppDimens.screenPadding,
+            9, // back button at y=56
+            AppDimens.screenPadding,
+            24,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               CircleBackButton(
                 onPressed: auth.isLoading ? null : () => context.pop(),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 20),
               const Text(
                 AppStrings.verifyYourNumber,
                 style: TextStyle(
-                  fontSize: 28,
+                  fontSize: 30,
+                  height: 1.2,
                   fontWeight: FontWeight.bold,
                   color: AppColors.colorBlack,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 11),
               Text.rich(
                 TextSpan(
                   text: AppStrings.codeSentTo,
@@ -57,40 +64,59 @@ class OtpScreen extends ConsumerWidget {
                     ),
                   ],
                 ),
-                style: const TextStyle(color: AppColors.textHint, fontSize: 14),
+                style: const TextStyle(
+                  color: AppColors.textHint,
+                  fontSize: 14,
+                  height: 1.2, // 17px line
+                ),
               ),
-              const SizedBox(height: 32),
+              const SizedBox(height: 33),
               OtpField(
                 controller: authNotifier.otpController,
                 length: AppConstants.otpLength,
                 enabled: !auth.isLoading,
                 onChanged: authNotifier.onOtpChanged,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 22),
               Align(
                 alignment: Alignment.centerLeft,
                 child: auth.canResend
-                    ? TextButton(
-                        style: TextButton.styleFrom(padding: EdgeInsets.zero),
-                        onPressed: auth.isLoading
-                            ? null
-                            : authNotifier.resendOtp,
+                    ? GestureDetector(
+                        onTap: auth.isLoading ? null : authNotifier.resendOtp,
                         child: const Text(
                           AppStrings.resendCode,
-                          style: TextStyle(fontWeight: FontWeight.w600),
+                          style: TextStyle(
+                            color: AppColors.primaryColor,
+                            fontSize: 13,
+                            height: 1.23,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       )
-                    : Text(
+                    : Text.rich(
                         // "Resend in 0:24"
-                        '${AppStrings.resendIn} ${auth.resendSeconds ~/ 60}:'
-                        '${(auth.resendSeconds % 60).toString().padLeft(2, '0')}',
+                        TextSpan(
+                          text: '${AppStrings.resendIn} ',
+                          children: [
+                            TextSpan(
+                              text:
+                                  '${auth.resendSeconds ~/ 60}:'
+                                  '${(auth.resendSeconds % 60).toString().padLeft(2, '0')}',
+                              style: const TextStyle(
+                                color: AppColors.textPrimary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
                         style: const TextStyle(
                           color: AppColors.textHint,
                           fontSize: 13,
+                          height: 1.23, // 16px line
                         ),
                       ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 26),
               CustomButton(
                 cMargin: EdgeInsets.zero,
                 text: AppStrings.verifyAndContinue,

@@ -29,6 +29,9 @@ class AppStrings {
   // Create profile
   static const String createProfile = 'Create your profile';
   static const String createProfileSubtitle = 'This is what your circle sees.';
+  static const String addPhoto = 'Add photo';
+  static const String optional = 'Optional';
+  static const String photoComingSoon = 'Photo upload is coming soon';
   static const String fullName = 'Full name';
   static const String fullNameHint = 'Aarav Mehta';
   static const String username = 'Username';
@@ -38,7 +41,7 @@ class AppStrings {
   static const String available = 'Available';
   static const String taken = 'Taken';
   static const String usernameTaken = 'This username is taken';
-  static const String suggested = 'Suggested:';
+  static const String suggested = 'Suggested';
   static const String email = 'Email';
   static const String emailHint = 'aarav@email.com';
   static const String dob = 'Date of birth';
@@ -53,6 +56,11 @@ class AppStrings {
   static const String invalidDob = 'Please select your date of birth';
 
   // Dashboard
+  static const String tabHome = 'Home';
+  static const String tabCards = 'Cards';
+  static const String tabCommunity = 'Community';
+  static const String tabNews = 'News';
+  static const String comingSoon = 'coming soon';
   static const String dashboard = 'Dashboard';
   static const String hello = 'Hello';
   static const String logout = 'Log out';
@@ -64,7 +72,15 @@ class AppStrings {
   static const String cancel = 'Cancel';
   static const String delete = 'Delete';
 
+  // Force update
+  static const String updateRequired = 'Update required';
+  static const String updateRequiredMessage =
+      'A new version of CardCircle is available. '
+      'Please update the app to keep using it.';
+  static const String updateNow = 'Update now';
+
   // Common
   static const String sessionExpired =
       'Your session expired. Please sign in again.';
+  static const String cannotOpenLink = 'Unable to open the link';
 }

@@ -203,6 +203,9 @@ class CreateProfileNotifier extends Notifier<CreateProfileState> {
     }, (error) => MessageUtils().showErrorMessage(error.message));
   }
 
+  /// "Add photo" tile. No upload API yet.
+  void onAddPhoto() => MessageUtils().showSnackbar(AppStrings.photoComingSoon);
+
   /// Back arrow: the user is signed in but has no profile yet,
   /// so going back means logging out.
   void back() => ref.read(authProvider.notifier).logout();

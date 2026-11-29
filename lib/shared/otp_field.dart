@@ -23,7 +23,7 @@ class OtpField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 56,
+      height: 64,
       child: Stack(
         children: [
           // Boxes redraw whenever the controller text changes.

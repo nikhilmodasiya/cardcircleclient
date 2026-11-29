@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/app_colors.dart' show AppColors;
 import '../../../app/app_constants.dart' show AppConstants;
+import '../../../app/app_dimens.dart' show AppDimens;
 import '../../../app/app_strings.dart' show AppStrings;
 import '../../../shared/circle_back_button.dart' show CircleBackButton;
 import '../../../shared/custom_button.dart' show CustomButton;
@@ -26,28 +27,40 @@ class CreateProfileScreen extends ConsumerWidget {
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+          padding: const EdgeInsets.fromLTRB(
+            AppDimens.screenPadding,
+            9, // back button at y=56
+            AppDimens.screenPadding,
+            24,
+          ),
           child: Form(
             key: notifier.formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 CircleBackButton(onPressed: enabled ? notifier.back : null),
-                const SizedBox(height: 24),
+                const SizedBox(height: 20),
                 const Text(
                   AppStrings.createProfile,
                   style: TextStyle(
-                    fontSize: 28,
+                    fontSize: 30,
+                    height: 1.2,
                     fontWeight: FontWeight.bold,
                     color: AppColors.colorBlack,
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 11),
                 const Text(
                   AppStrings.createProfileSubtitle,
-                  style: TextStyle(color: AppColors.textHint, fontSize: 14),
+                  style: TextStyle(
+                    color: AppColors.textHint,
+                    fontSize: 14,
+                    height: 1.2, // 17px line
+                  ),
                 ),
-                const SizedBox(height: 28),
+                const SizedBox(height: 29),
+                _AddPhoto(onTap: enabled ? notifier.onAddPhoto : null),
+                const SizedBox(height: 18),
                 CustomTextField(
                   label: AppStrings.fullName,
                   hintText: AppStrings.fullNameHint,
@@ -58,11 +71,10 @@ class CreateProfileScreen extends ConsumerWidget {
                   textCapitalization: TextCapitalization.words,
                   autofillHints: const [AutofillHints.name],
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: AppDimens.fieldGap),
                 CustomTextField(
                   label: AppStrings.username,
                   hintText: AppStrings.usernameHint,
-                  helperText: AppStrings.usernameHelper,
                   required: false,
                   controller: notifier.usernameController,
                   validator: notifier.validateUsername,
@@ -82,13 +94,10 @@ class CreateProfileScreen extends ConsumerWidget {
                       AppConstants.usernameMaxLength,
                     ),
                   ],
+                  // "@" 14px from the edge, text 4px after it.
+                  contentPadding: const EdgeInsets.fromLTRB(4, 14, 0, 14),
                   prefix: const Padding(
-                    padding: EdgeInsets.only(
-                      left: 16,
-                      // right: 4,
-                      top: 16,
-                      bottom: 16,
-                    ),
+                    padding: EdgeInsets.only(left: 14),
                     child: Text(
                       '@',
                       style: TextStyle(
@@ -106,7 +115,12 @@ class CreateProfileScreen extends ConsumerWidget {
                     onSelected: enabled ? notifier.selectSuggestion : null,
                   ),
                 ],
-                const SizedBox(height: 20),
+                const SizedBox(height: 8),
+                const Text(
+                  AppStrings.usernameHelper,
+                  style: TextStyle(color: AppColors.textHint, fontSize: 12),
+                ),
+                const SizedBox(height: AppDimens.fieldGap),
                 CustomTextField(
                   label: AppStrings.email,
                   hintText: AppStrings.emailHint,
@@ -118,7 +132,7 @@ class CreateProfileScreen extends ConsumerWidget {
                   keyboardType: TextInputType.emailAddress,
                   autofillHints: const [AutofillHints.email],
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: AppDimens.fieldGap),
                 CustomTextField(
                   label: AppStrings.dob,
                   hintText: AppStrings.dobHint,
@@ -128,14 +142,17 @@ class CreateProfileScreen extends ConsumerWidget {
                   validator: notifier.validateDob,
                   enabled: enabled,
                   readOnly: true,
-                  suffixIcon: const Icon(
-                    Icons.calendar_today_outlined,
-                    size: 18,
-                    color: AppColors.textHint,
+                  suffixIcon: const Padding(
+                    padding: EdgeInsets.only(right: 14),
+                    child: Icon(
+                      Icons.calendar_today_outlined,
+                      size: 18,
+                      color: AppColors.textHint,
+                    ),
                   ),
                   onTap: () => notifier.pickDob(context),
                 ),
-                const SizedBox(height: 32),
+                const SizedBox(height: 28),
                 CustomButton(
                   cMargin: EdgeInsets.zero,
                   text: AppStrings.continueText,
@@ -166,7 +183,86 @@ class CreateProfileScreen extends ConsumerWidget {
   }
 }
 
-/// "Suggested: @aarav.mehta  @aaravm  @aarav_c" (scrolls sideways).
+/// "Add photo" tile: 100px rounded square, 32px "+" badge, "Optional" below.
+class _AddPhoto extends StatelessWidget {
+  const _AddPhoto({this.onTap});
+
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        GestureDetector(
+          onTap: onTap,
+          child: SizedBox.square(
+            dimension: 104, // 100 tile + 4 for the badge sticking out
+            child: Stack(
+              children: [
+                Container(
+                  width: 100,
+                  height: 100,
+                  decoration: BoxDecoration(
+                    color: AppColors.colorWhite,
+                    borderRadius: BorderRadius.circular(28),
+                    border: Border.all(color: AppColors.borderColor),
+                  ),
+                  child: const Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.add_photo_alternate_outlined,
+                        color: AppColors.textHint,
+                        size: 22,
+                      ),
+                      SizedBox(height: 6),
+                      Text(
+                        AppStrings.addPhoto,
+                        style: TextStyle(
+                          color: AppColors.textHint,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Positioned(
+                  right: 0,
+                  bottom: 0,
+                  child: Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryColor,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: AppColors.backgroundColor,
+                        width: 2,
+                      ),
+                    ),
+                    child: const Icon(
+                      Icons.add,
+                      color: AppColors.colorWhite,
+                      size: 18,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 4),
+        const Text(
+          AppStrings.optional,
+          style: TextStyle(color: AppColors.textHint, fontSize: 11),
+        ),
+      ],
+    );
+  }
+}
+
+/// "Suggested  @aarav.mehta  @aaravm  @aarav_c" — 30px pills, scrolls sideways.
 class _UsernameSuggestions extends StatelessWidget {
   const _UsernameSuggestions({required this.suggestions, this.onSelected});
 
@@ -184,21 +280,27 @@ class _UsernameSuggestions extends StatelessWidget {
             style: TextStyle(color: AppColors.textHint, fontSize: 12),
           ),
           for (final username in suggestions) ...[
-            const SizedBox(width: 8),
-            ActionChip(
-              label: Text('@$username'),
-              labelStyle: const TextStyle(
-                color: AppColors.primaryColor,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-              ),
-              backgroundColor: AppColors.primaryColor.withAlpha(20),
-              side: BorderSide.none,
+            const SizedBox(width: 7),
+            Material(
+              color: AppColors.primaryColor.withAlpha(20),
               shape: const StadiumBorder(),
-              visualDensity: VisualDensity.compact,
-              onPressed: onSelected == null
-                  ? null
-                  : () => onSelected!(username),
+              child: InkWell(
+                customBorder: const StadiumBorder(),
+                onTap: onSelected == null ? null : () => onSelected!(username),
+                child: Container(
+                  height: 30,
+                  padding: const EdgeInsets.symmetric(horizontal: 11),
+                  alignment: Alignment.center,
+                  child: Text(
+                    '@$username',
+                    style: const TextStyle(
+                      color: AppColors.primaryColor,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
             ),
           ],
         ],

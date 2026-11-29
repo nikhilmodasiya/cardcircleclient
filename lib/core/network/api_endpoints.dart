@@ -8,4 +8,5 @@ class ApiEndpoints {
   static const String deleteAccount = '/auth/delete-account';
   static const String me = '/me';
   static const String usernameAvailable = '/users/username-available';
+  static const String config = '/config';
 }

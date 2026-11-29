@@ -44,6 +44,7 @@ class MobileNumberField extends StatelessWidget {
         LengthLimitingTextInputFormatter(AppConstants.mobileNumberLength),
       ],
       prefix: const _DialCodePrefix(),
+      contentPadding: const EdgeInsets.fromLTRB(10, 14, 14, 14),
       suffixIcon: showStatus ? StatusIcon(isValid: isValid) : null,
     );
   }
@@ -55,7 +56,7 @@ class _DialCodePrefix extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(left: 16, right: 12),
+      padding: const EdgeInsets.only(left: 14),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -67,7 +68,7 @@ class _DialCodePrefix extends StatelessWidget {
               fontSize: 16,
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 8),
           Container(width: 1, height: 22, color: AppColors.dividerColor),
         ],
       ),

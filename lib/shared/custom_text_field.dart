@@ -79,7 +79,8 @@ class CustomTextField extends StatelessWidget {
             text: required ? '* ' : '',
             style: TextStyle(
               color: AppColors.colorRed,
-              fontSize: 14,
+              fontSize: 13,
+              height: 1.23,
               fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
             ),
             children: [
@@ -88,7 +89,8 @@ class CustomTextField extends StatelessWidget {
                 style: const TextStyle(
                   color: AppColors.textPrimary,
                   fontWeight: FontWeight.w600,
-                  fontSize: 14,
+                  fontSize: 13,
+                  height: 1.23, // 16px line
                 ),
               ),
               if (optional)
@@ -97,7 +99,7 @@ class CustomTextField extends StatelessWidget {
                   style: TextStyle(
                     color: AppColors.textHint,
                     fontWeight: FontWeight.w400,
-                    fontSize: 12,
+                    fontSize: 11,
                   ),
                 ),
             ],
@@ -119,8 +121,13 @@ class CustomTextField extends StatelessWidget {
           enabled: enabled,
           readOnly: readOnly,
           obscureText: obscureText,
+          style: const TextStyle(fontSize: 16, color: AppColors.textPrimary),
           decoration: InputDecoration(
-            contentPadding: contentPadding,
+            // 24px text line + 14px top/bottom = 52px box (Figma), 14px sides.
+            contentPadding:
+                contentPadding ??
+                const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+            isDense: true,
             errorText: errorText,
             errorMaxLines: 3,
             helperText: helperText,
@@ -135,8 +142,10 @@ class CustomTextField extends StatelessWidget {
                     ? null
                     : Icon(prefixIcon, color: AppColors.textHint, size: 12)),
             hintText: hintText,
-            hintStyle: const TextStyle(color: AppColors.textHint, fontSize: 14),
+            hintStyle: const TextStyle(color: AppColors.textHint, fontSize: 16),
+            prefixIconConstraints: const BoxConstraints(),
             suffixIcon: suffixIcon,
+            suffixIconConstraints: const BoxConstraints(),
             filled: true,
             fillColor: fillColor,
             border: OutlineInputBorder(

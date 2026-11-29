@@ -9,11 +9,11 @@ final GlobalKey<ScaffoldMessengerState> scaffoldMessengerKey =
 
 class MessageUtils {
   void showSuccessMessage(String message) {
-    showSnackbar(message, backgroundColor: AppColors.colorGreen);
+    showSnackbar(message, backgroundColor: AppColors.primaryColor);
   }
 
   void showErrorMessage(String message) {
-    showSnackbar(message, backgroundColor: AppColors.colorRed);
+    showSnackbar(message, backgroundColor: AppColors.colorRed.withAlpha(200));
   }
 
   void showSnackbar(

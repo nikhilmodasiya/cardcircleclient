@@ -20,8 +20,8 @@ class CircleBackButton extends StatelessWidget {
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: onPressed,
-          child: const Padding(
-            padding: EdgeInsets.all(10),
+          child: const SizedBox.square(
+            dimension: 42,
             child: Icon(
               Icons.arrow_back,
               size: 20,

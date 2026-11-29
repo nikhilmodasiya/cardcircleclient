@@ -6,12 +6,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/app_constants.dart' show AppConstants;
 import '../../../app/app_strings.dart' show AppStrings;
 import '../../../core/utils/message_utils.dart';
+import '../../config/provider/config_provider.dart';
 import '../domain/repo/auth_repo.dart';
 import '../models/user_model.dart';
 
 /// Where the user is in the auth flow. The router reads this to pick the screen.
 enum AuthStatus {
-  checking, // app start: reading saved session -> splash
+  checking, // app start: GET /config + reading saved session -> splash
+  forceUpdate, // installed version is too old -> force update screen
   loggedOut, // login / otp screens
   needsProfile, // new user -> create profile screen
   loggedIn, // dashboard
@@ -84,11 +86,28 @@ class AuthNotifier extends Notifier<AuthState> {
       mobileController.dispose();
       otpController.dispose();
     });
-    _restoreSession();
+    _init();
     return const AuthState();
   }
 
   // ---------------- App start ----------------
+
+  /// 1. GET /config -> stop here if a force update is required.
+  /// 2. Otherwise restore the saved session.
+  Future<void> _init() async {
+    var mustUpdate = false;
+    try {
+      mustUpdate = await ref.read(configProvider.notifier).load();
+    } catch (_) {
+      // Never get stuck on the splash screen because of the config check.
+    }
+    if (!ref.mounted) return;
+    if (mustUpdate) {
+      state = state.copyWith(status: AuthStatus.forceUpdate);
+      return;
+    }
+    await _restoreSession();
+  }
 
   /// Session is saved in secure storage, so it survives app restarts.
   /// 1. Decide the screen from the saved session (instant, works offline).
@@ -218,9 +237,12 @@ class AuthNotifier extends Notifier<AuthState> {
     }
 
     state = state.copyWith(isLoading: true);
+    final config = ref.read(configProvider); // versions from GET /config
     final result = await _repo.verifyOtp(
       challengeId: state.challengeId ?? '',
       code: code,
+      termsVersion: config.termsVersion,
+      privacyVersion: config.privacyVersion,
     );
     if (!ref.mounted) return;
 
@@ -307,7 +329,10 @@ class AuthNotifier extends Notifier<AuthState> {
   /// Called by dio_provider when the server rejects the refresh token
   /// (REFRESH_INVALID). Device-only: calling the logout API here would loop.
   Future<void> forceLogout() async {
-    if (state.status == AuthStatus.loggedOut) return;
+    if (state.status == AuthStatus.loggedOut ||
+        state.status == AuthStatus.forceUpdate) {
+      return;
+    }
     await _repo.clearSession();
     if (!ref.mounted) return;
     _resetToLogin();

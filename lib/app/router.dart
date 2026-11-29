@@ -6,10 +6,17 @@ import '../features/auth/provider/auth_provider.dart';
 import '../features/auth/screens/create_profile_screen.dart';
 import '../features/auth/screens/login_screen.dart';
 import '../features/auth/screens/otp_screen.dart';
+import '../features/config/screens/force_update_screen.dart';
 import '../features/dashboard/screens/dashboard_screen.dart';
 
 /// Screens only for logged-out users / onboarding.
-const _authRoutes = ['/splash', '/login', '/otp', '/create-profile'];
+const _authRoutes = [
+  '/splash',
+  '/force-update',
+  '/login',
+  '/otp',
+  '/create-profile',
+];
 
 final routerProvider = Provider<GoRouter>((ref) {
   // Re-run `redirect` only when auth status changes (not on every keystroke).
@@ -29,6 +36,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       switch (status.value) {
         case AuthStatus.checking:
           return loc == '/splash' ? null : '/splash';
+        case AuthStatus.forceUpdate:
+          return loc == '/force-update' ? null : '/force-update';
         case AuthStatus.loggedOut:
           return (loc == '/login' || loc == '/otp') ? null : '/login';
         case AuthStatus.needsProfile:
@@ -42,6 +51,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/splash',
         builder: (_, _) =>
             const Scaffold(body: Center(child: CircularProgressIndicator())),
+      ),
+      GoRoute(
+        path: '/force-update',
+        builder: (_, _) => const ForceUpdateScreen(),
       ),
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
       GoRoute(path: '/otp', builder: (_, _) => const OtpScreen()),

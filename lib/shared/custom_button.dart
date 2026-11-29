@@ -36,7 +36,7 @@ class CustomButton extends StatelessWidget {
     this.offsetDy = 3,
     this.cMargin,
     this.hideShadow = false,
-    this.height = 45.0,
+    this.height = 52.0,
     this.isEnabled = true,
     this.gradient,
     this.border,
@@ -48,7 +48,6 @@ class CustomButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       margin: cMargin ?? const EdgeInsets.all(12.0),
-      padding: const EdgeInsets.symmetric(vertical: 1.0),
       decoration: BoxDecoration(
         gradient: isEnabled ? gradient : null,
         border: border == null ? null : Border.fromBorderSide(border!),
@@ -92,11 +91,9 @@ class CustomButton extends StatelessWidget {
                             style:
                                 txtStyle ??
                                 const TextStyle(
-                                  fontFamily: 'Canela',
-                                  letterSpacing: 1.5,
                                   color: AppColors.colorWhite,
                                   fontSize: 16,
-                                  fontWeight: FontWeight.w500,
+                                  fontWeight: FontWeight.w600,
                                 ),
                           ),
                         ),

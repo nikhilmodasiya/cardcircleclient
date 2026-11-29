@@ -24,7 +24,7 @@ class StatusIcon extends StatelessWidget {
     return Center(
       widthFactor: 1,
       child: Padding(
-        padding: const EdgeInsets.only(right: 16),
+        padding: const EdgeInsets.only(right: 14),
         child: isLoading
             ? const SizedBox(
                 width: 14,
@@ -38,6 +38,8 @@ class StatusIcon extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
+                    width: 14.6,
+                    height: 14.6,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: color,
@@ -49,7 +51,7 @@ class StatusIcon extends StatelessWidget {
                     ),
                   ),
                   if (label != null) ...[
-                    const SizedBox(width: 6),
+                    const SizedBox(width: 4),
                     Text(
                       label!,
                       style: TextStyle(
