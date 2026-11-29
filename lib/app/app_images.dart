@@ -7,4 +7,9 @@ class AppImages {
       'assets/images/profile_placeholder.png';
   static const String banner = 'assets/images/banner.png';
   static const String icon = 'assets/images/icon.png';
+
+  // Onboarding animations (drop the files in assets/lottie/).
+  static const String onboardingCards = 'assets/lottie/onboarding_cards.json';
+  static const String onboardingCircle = 'assets/lottie/onboarding_circle.json';
+  static const String onboardingBill = 'assets/lottie/onboarding_bill.json';
 }

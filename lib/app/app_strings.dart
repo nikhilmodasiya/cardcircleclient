@@ -31,7 +31,11 @@ class AppStrings {
   static const String createProfileSubtitle = 'This is what your circle sees.';
   static const String addPhoto = 'Add photo';
   static const String optional = 'Optional';
-  static const String photoComingSoon = 'Photo upload is coming soon';
+  static const String photoAccessDenied =
+      'Please allow photo access in Settings to choose a picture';
+  static const String changePhoto = 'Choose from gallery';
+  static const String removePhoto = 'Remove photo';
+  static const String changeProfilePhoto = 'Change profile photo';
   static const String fullName = 'Full name';
   static const String fullNameHint = 'Aarav Mehta';
   static const String username = 'Username';
@@ -54,6 +58,33 @@ class AppStrings {
   static const String invalidName = 'Please enter your name';
   static const String invalidEmail = 'Please enter a valid email';
   static const String invalidDob = 'Please select your date of birth';
+  static const String leaveProfileTitle = 'Are you sure?';
+  static const String leaveProfileBody =
+      'Your profile is not created yet. '
+      'Going back will log you out.';
+
+  // Onboarding
+  static const String skip = 'Skip';
+  static const String next = 'Next';
+  static const String getStarted = 'Get started';
+  static const String onboarding1Tag = '01 · Your cards';
+  static const String onboarding1Title =
+      'Your card has\nbenefits you\nnever use';
+  static const String onboarding1Body =
+      'Banks bury the good stuff in 40-page terms. '
+      'Tell us which cards you hold and we surface it.';
+  static const String onboarding2Tag = '02 · Your circle';
+  static const String onboarding2Title =
+      "Your friends'\ncards work\nfor you too";
+  static const String onboarding2Body =
+      'Add the people you eat, travel and shop with. '
+      'Their cards join your circle, nothing is shared without asking.';
+  static const String onboarding3Tag = '03 · The bill';
+  static const String onboarding3Title =
+      'One bill.\nThe best card\nat the table.';
+  static const String onboarding3Body =
+      'Tell us where the bill is and who is with you. '
+      'We show whose card earns the most.';
 
   // Dashboard
   static const String tabHome = 'Home';

@@ -1,3 +1,5 @@
+import 'dart:typed_data' show Uint8List;
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -86,6 +88,28 @@ class AuthService {
         'dob': dob,
       },
     );
+    return response.data as Map<String, dynamic>;
+  }
+
+  /// PUT /me/photo — body is the raw image bytes (like curl --data-binary).
+  /// contentType: "image/jpeg", "image/png" ...
+  Future<Map<String, dynamic>> uploadPhoto({
+    required Uint8List bytes,
+    required String contentType,
+  }) async {
+    final response = await _dio.put(
+      ApiEndpoints.mePhoto,
+      data: bytes, // Uint8List -> sent as-is, and can be re-sent after refresh
+      options: Options(
+        contentType: contentType,
+        headers: {Headers.contentLengthHeader: bytes.length},
+      ),
+    );
+    return response.data as Map<String, dynamic>;
+  }
+
+  Future<Map<String, dynamic>> deletePhoto() async {
+    final response = await _dio.delete(ApiEndpoints.mePhoto);
     return response.data as Map<String, dynamic>;
   }
 

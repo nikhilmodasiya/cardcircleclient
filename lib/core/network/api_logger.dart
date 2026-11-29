@@ -65,11 +65,26 @@ class ApiLogger extends Interceptor {
   }
 
   String _pretty(Object? data) {
+    // File uploads/downloads (e.g. PUT /me/photo): print a summary, not
+    // every byte. Uint8List is a List<int>, so check it before JSON.
+    if (data is List<int>) return '<binary ${_size(data.length)}>';
+    if (data is Stream) return '<stream>';
+    if (data is FormData) {
+      final names = data.files.map((f) => f.value.filename ?? f.key).join(', ');
+      return '<form-data fields: ${data.fields.length}, files: [$names]>';
+    }
     try {
       return data is Map || data is List ? _encoder.convert(data) : '$data';
     } catch (_) {
-      return '$data'; // e.g. FormData
+      return '$data';
     }
+  }
+
+  /// 245760 -> "240.0 KB"
+  String _size(int bytes) {
+    if (bytes < 1024) return '$bytes B';
+    if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} KB';
+    return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
   }
 
   /// debugPrint line by line, so long JSON isn't cut off in the console.

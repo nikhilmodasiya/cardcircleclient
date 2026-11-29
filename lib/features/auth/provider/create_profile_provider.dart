@@ -173,7 +173,7 @@ class CreateProfileNotifier extends Notifier<CreateProfileState> {
     formKey.currentState?.validate();
   }
 
-  /// Continue button -> PUT /me -> dashboard.
+  /// Continue button -> PUT /me -> onboarding -> dashboard.
   Future<void> submit() async {
     if (state.isLoading) return;
 
@@ -199,12 +199,9 @@ class CreateProfileNotifier extends Notifier<CreateProfileState> {
     state = state.copyWith(isLoading: false);
     result.fold((user) {
       MessageUtils().showSuccessMessage(user.message);
-      ref.read(authProvider.notifier).onProfileCreated(user); // -> dashboard
+      ref.read(authProvider.notifier).onProfileCreated(user); // -> onboarding
     }, (error) => MessageUtils().showErrorMessage(error.message));
   }
-
-  /// "Add photo" tile. No upload API yet.
-  void onAddPhoto() => MessageUtils().showSnackbar(AppStrings.photoComingSoon);
 
   /// Back arrow: the user is signed in but has no profile yet,
   /// so going back means logging out.

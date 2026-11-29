@@ -7,13 +7,13 @@ import 'api_logger.dart';
 import 'auth_interceptor.dart';
 
 /// flutter run --dart-define=API_BASE_URL=https://api.cardcircle.in/v1
-const _baseUrl = String.fromEnvironment(
+const apiBaseUrl = String.fromEnvironment(
   'API_BASE_URL',
   defaultValue: 'https://api-stag.cardcircle.in/v1',
 );
 
 BaseOptions _options() => BaseOptions(
-  baseUrl: _baseUrl,
+  baseUrl: apiBaseUrl,
   connectTimeout: const Duration(seconds: 15),
   receiveTimeout: const Duration(seconds: 20),
   headers: {'Accept': 'application/json'},

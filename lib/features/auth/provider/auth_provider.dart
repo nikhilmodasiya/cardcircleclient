@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/app_constants.dart' show AppConstants;
 import '../../../app/app_strings.dart' show AppStrings;
+import '../../../core/network/auth_image_cache.dart';
 import '../../../core/utils/message_utils.dart';
 import '../../config/provider/config_provider.dart';
 import '../domain/repo/auth_repo.dart';
@@ -16,6 +17,7 @@ enum AuthStatus {
   forceUpdate, // installed version is too old -> force update screen
   loggedOut, // login / otp screens
   needsProfile, // new user -> create profile screen
+  onboarding, // profile just created -> intro screens, then dashboard
   loggedIn, // dashboard
 }
 
@@ -133,6 +135,11 @@ class AuthNotifier extends Notifier<AuthState> {
   Future<void> loadUser() async {
     final result = await _repo.getMe();
     if (!ref.mounted || state.status == AuthStatus.loggedOut) return;
+    // Watching the intro screens -> keep them; only refresh the user.
+    if (state.status == AuthStatus.onboarding) {
+      result.fold((user) => state = state.copyWith(user: user), (_) {});
+      return;
+    }
 
     result.fold(
       (user) => state = state.copyWith(
@@ -285,9 +292,19 @@ class AuthNotifier extends Notifier<AuthState> {
 
   // ---------------- Create profile ----------------
 
+  /// Replace the user (e.g. after a photo upload / removal).
+  void updateUser(UserModel user) => state = state.copyWith(user: user);
+
   /// Called by createProfileProvider after PUT /me succeeds.
+  /// New users see the onboarding screens before the dashboard.
   void onProfileCreated(UserModel user) {
-    state = state.copyWith(status: AuthStatus.loggedIn, user: user);
+    state = state.copyWith(status: AuthStatus.onboarding, user: user);
+  }
+
+  /// Skip / Get started on the onboarding screens -> dashboard.
+  void finishOnboarding() {
+    if (state.status != AuthStatus.onboarding) return;
+    state = state.copyWith(status: AuthStatus.loggedIn);
   }
 
   // ---------------- Logout / delete ----------------
@@ -343,6 +360,8 @@ class AuthNotifier extends Notifier<AuthState> {
     _resendTimer?.cancel();
     mobileController.clear();
     otpController.clear();
+    // Private photos must not survive into the next user's session.
+    ref.read(authImageCacheProvider).emptyCache();
     state = const AuthState(status: AuthStatus.loggedOut); // router -> /login
   }
 }

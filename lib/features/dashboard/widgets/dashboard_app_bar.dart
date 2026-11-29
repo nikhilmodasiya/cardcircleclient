@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/app_colors.dart' show AppColors;
 import '../../../app/app_dimens.dart' show AppDimens;
+import '../../../shared/profile_photo.dart' show ProfilePhoto;
 
 /// Figma "06 · Home" header (page-h):
 /// big title on the left, bell (42px, red badge) + avatar (40px) on the right.
@@ -10,6 +11,9 @@ class DashboardAppBar extends StatelessWidget {
     super.key,
     required this.title,
     required this.initials,
+    this.photoUrl,
+    this.localPhotoPath,
+    this.isPhotoLoading = false,
     required this.unreadNotifications,
     this.onBellTap,
     this.onAvatarTap,
@@ -17,6 +21,9 @@ class DashboardAppBar extends StatelessWidget {
 
   final String title;
   final String initials;
+  final String? photoUrl; // cached network photo, initials if null/broken
+  final String? localPhotoPath; // just picked, while uploading
+  final bool isPhotoLoading;
   final int unreadNotifications;
   final VoidCallback? onBellTap;
   final VoidCallback? onAvatarTap;
@@ -48,7 +55,16 @@ class DashboardAppBar extends StatelessWidget {
           ),
           _BellButton(count: unreadNotifications, onTap: onBellTap),
           const SizedBox(width: 6),
-          _Avatar(initials: initials, onTap: onAvatarTap),
+          GestureDetector(
+            onTap: onAvatarTap,
+            child: ProfilePhoto(
+              size: 40,
+              photoUrl: photoUrl,
+              localPath: localPhotoPath,
+              isLoading: isPhotoLoading,
+              placeholder: _Initials(initials),
+            ),
+          ),
         ],
       ),
     );
@@ -122,26 +138,22 @@ class _BellButton extends StatelessWidget {
   }
 }
 
-class _Avatar extends StatelessWidget {
-  const _Avatar({required this.initials, this.onTap});
-
+/// 40px blue circle with the user's initials.
+class _Initials extends StatelessWidget {
+  const _Initials(this.initials);
   final String initials;
-  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: CircleAvatar(
-        radius: 20, // 40px
-        backgroundColor: AppColors.primaryColor,
-        child: Text(
-          initials,
-          style: const TextStyle(
-            color: AppColors.colorWhite,
-            fontSize: 14,
-            fontWeight: FontWeight.w700,
-          ),
+    return CircleAvatar(
+      radius: 20,
+      backgroundColor: AppColors.primaryColor,
+      child: Text(
+        initials,
+        style: const TextStyle(
+          color: AppColors.colorWhite,
+          fontSize: 14,
+          fontWeight: FontWeight.w700,
         ),
       ),
     );

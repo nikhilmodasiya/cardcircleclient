@@ -8,6 +8,7 @@ import '../features/auth/screens/login_screen.dart';
 import '../features/auth/screens/otp_screen.dart';
 import '../features/config/screens/force_update_screen.dart';
 import '../features/dashboard/screens/dashboard_screen.dart';
+import '../features/onboarding/screens/onboarding_screen.dart';
 
 /// Screens only for logged-out users / onboarding.
 const _authRoutes = [
@@ -16,6 +17,7 @@ const _authRoutes = [
   '/login',
   '/otp',
   '/create-profile',
+  '/onboarding',
 ];
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -42,6 +44,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           return (loc == '/login' || loc == '/otp') ? null : '/login';
         case AuthStatus.needsProfile:
           return loc == '/create-profile' ? null : '/create-profile';
+        case AuthStatus.onboarding:
+          return loc == '/onboarding' ? null : '/onboarding';
         case AuthStatus.loggedIn:
           return _authRoutes.contains(loc) ? '/dashboard' : null;
       }
@@ -62,6 +66,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/create-profile',
         builder: (_, _) => const CreateProfileScreen(),
       ),
+      GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingScreen()),
       GoRoute(path: '/dashboard', builder: (_, _) => const DashboardScreen()),
     ],
   );

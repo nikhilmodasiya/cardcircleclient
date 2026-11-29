@@ -5,6 +5,7 @@ import 'package:flutter_svg/svg.dart' show SvgPicture;
 import '../../../app/app_colors.dart' show AppColors;
 import '../../../app/app_strings.dart' show AppStrings;
 import '../../auth/provider/auth_provider.dart';
+import '../../auth/provider/profile_photo_provider.dart';
 import '../provider/dashboard_provider.dart';
 import '../widgets/dashboard_app_bar.dart';
 import '../widgets/dashboard_bottom_bar.dart';
@@ -20,6 +21,7 @@ class DashboardScreen extends ConsumerWidget {
     final dashboard = ref.watch(dashboardProvider);
     final dashboardNotifier = ref.read(dashboardProvider.notifier);
     final user = ref.watch(authProvider.select((s) => s.user));
+    final photo = ref.watch(profilePhotoProvider);
 
     return Scaffold(
       extendBody: true, // content scrolls behind the floating tab bar
@@ -30,6 +32,9 @@ class DashboardScreen extends ConsumerWidget {
             DashboardAppBar(
               title: dashboard.tab.label,
               initials: _initials(user?.name),
+              photoUrl: user?.photoUrl,
+              localPhotoPath: photo.localPath,
+              isPhotoLoading: photo.isLoading,
               unreadNotifications: dashboard.unreadNotifications,
               onBellTap: () {}, // notifications screen comes later
               onAvatarTap: () => _showAccountSheet(context, ref),
@@ -70,6 +75,23 @@ class DashboardScreen extends ConsumerWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: const Text(AppStrings.changeProfilePhoto),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                ref.read(profilePhotoProvider.notifier).pickFromGallery();
+              },
+            ),
+            if (ref.read(authProvider).user?.photoUrl != null)
+              ListTile(
+                leading: const Icon(Icons.hide_image_outlined),
+                title: const Text(AppStrings.removePhoto),
+                onTap: () {
+                  Navigator.pop(sheetContext);
+                  ref.read(profilePhotoProvider.notifier).removePhoto();
+                },
+              ),
             ListTile(
               leading: const Icon(Icons.logout),
               title: const Text(AppStrings.logout),

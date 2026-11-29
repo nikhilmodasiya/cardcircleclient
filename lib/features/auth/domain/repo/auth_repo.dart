@@ -1,3 +1,5 @@
+import 'dart:typed_data' show Uint8List;
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -107,6 +109,22 @@ class AuthRepo {
       () => _service.checkUsername(username: username, name: name),
       UsernameCheck.fromJson,
     );
+  }
+
+  /// Upload a new profile photo. Returns the updated user (new photoUrl).
+  Future<Either<UserModel, ApiError>> uploadPhoto({
+    required Uint8List bytes,
+    required String contentType,
+  }) {
+    return _handle(
+      () => _service.uploadPhoto(bytes: bytes, contentType: contentType),
+      UserModel.fromJson,
+    );
+  }
+
+  /// Remove the profile photo. Returns the updated user (photoUrl = null).
+  Future<Either<UserModel, ApiError>> deletePhoto() {
+    return _handle(_service.deletePhoto, UserModel.fromJson);
   }
 
   // ---------------- Session ----------------
