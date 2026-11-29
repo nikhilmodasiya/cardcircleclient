@@ -1,3 +1,4 @@
+import 'dart:async' show runZonedGuarded;
 import 'dart:io' show HttpHeaders;
 
 import 'package:dio/dio.dart';
@@ -34,6 +35,14 @@ class AuthImageCacheManager extends CacheManager with ImageCacheManager {
 final authImageCacheProvider = Provider<AuthImageCacheManager>(
   (ref) => AuthImageCacheManager(ref.read(dioProvider)),
 );
+
+/// Best-effort wipe on logout. Never throws: a cache problem must not
+/// block the user from logging out.
+void clearAuthImageCache(Ref ref) {
+  runZonedGuarded(() async {
+    await ref.read(authImageCacheProvider).emptyCache();
+  }, (_, _) {});
+}
 
 /// True when [url] points at our API (needs the token).
 bool isApiUrl(String url) {

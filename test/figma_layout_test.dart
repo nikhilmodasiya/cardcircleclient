@@ -18,6 +18,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:cardcircleclient/features/dashboard/widgets/dashboard_app_bar.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class FakeAuthRepo implements AuthRepo {
@@ -179,7 +180,10 @@ void main() {
     expectBox(tester, find.text('Home').first, y: 57, x: 20, name: 'title');
     expectBox(
       tester,
-      find.byType(CircleAvatar),
+      find.descendant(
+        of: find.byType(DashboardAppBar),
+        matching: find.byType(CircleAvatar),
+      ),
       y: 59,
       x: 329,
       w: 40,

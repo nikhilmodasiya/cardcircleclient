@@ -95,6 +95,9 @@ class AppStrings {
   static const String dashboard = 'Dashboard';
   static const String hello = 'Hello';
   static const String logout = 'Log out';
+  static const String logoutTitle = 'Log out?';
+  static const String logoutBody =
+      'You will need to verify your mobile number again to log back in.';
   static const String deleteAccount = 'Delete account';
   static const String deleteAccountTitle = 'Delete your account?';
   static const String deleteAccountBody =
@@ -102,6 +105,32 @@ class AppStrings {
       'Log in again before then to keep it.';
   static const String cancel = 'Cancel';
   static const String delete = 'Delete';
+
+  // Profile
+  static const String profile = 'Profile';
+  static const String edit = 'Edit';
+  static const String profilePhoto = 'Profile photo';
+  static const String following = 'Following';
+  static const String followers = 'Followers';
+  static const String requests = 'requests';
+  static const String request = 'request';
+  static const String notificationPreferences = 'Notification preferences';
+  static const String privacyAndVisibility = 'Privacy & visibility';
+  static const String inviteFriends = 'Invite friends';
+  static const String termsAndConditions = 'Terms & Conditions';
+
+  // Home setup (new user, no cards)
+  static const String welcome = 'Welcome';
+  static const String setupTitle = "Let's set up your\nCardCircle";
+  static const String setupBody =
+      'Two quick steps and we can pick the best card at every bill.';
+  static const String step = 'STEP';
+  static const String addYourCards = 'Add your cards';
+  static const String addYourCardsBody =
+      'Import from Gmail in seconds, or search';
+  static const String buildYourCircle = 'Build your circle';
+  static const String buildYourCircleBody =
+      'Add the people you eat, shop and travel with';
 
   // Force update
   static const String updateRequired = 'Update required';

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/app_colors.dart' show AppColors;
 import '../../../app/app_dimens.dart' show AppDimens;
+import '../../../shared/initials_avatar.dart' show InitialsAvatar;
 import '../../../shared/profile_photo.dart' show ProfilePhoto;
 
 /// Figma "06 · Home" header (page-h):
@@ -62,7 +63,7 @@ class DashboardAppBar extends StatelessWidget {
               photoUrl: photoUrl,
               localPath: localPhotoPath,
               isLoading: isPhotoLoading,
-              placeholder: _Initials(initials),
+              placeholder: InitialsAvatar(initials: initials, size: 40),
             ),
           ),
         ],
@@ -133,28 +134,6 @@ class _BellButton extends StatelessWidget {
               ),
             ),
         ],
-      ),
-    );
-  }
-}
-
-/// 40px blue circle with the user's initials.
-class _Initials extends StatelessWidget {
-  const _Initials(this.initials);
-  final String initials;
-
-  @override
-  Widget build(BuildContext context) {
-    return CircleAvatar(
-      radius: 20,
-      backgroundColor: AppColors.primaryColor,
-      child: Text(
-        initials,
-        style: const TextStyle(
-          color: AppColors.colorWhite,
-          fontSize: 14,
-          fontWeight: FontWeight.w700,
-        ),
       ),
     );
   }

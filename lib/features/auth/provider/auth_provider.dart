@@ -361,7 +361,7 @@ class AuthNotifier extends Notifier<AuthState> {
     mobileController.clear();
     otpController.clear();
     // Private photos must not survive into the next user's session.
-    ref.read(authImageCacheProvider).emptyCache();
+    clearAuthImageCache(ref);
     state = const AuthState(status: AuthStatus.loggedOut); // router -> /login
   }
 }

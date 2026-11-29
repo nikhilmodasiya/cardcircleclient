@@ -9,6 +9,7 @@ import '../features/auth/screens/otp_screen.dart';
 import '../features/config/screens/force_update_screen.dart';
 import '../features/dashboard/screens/dashboard_screen.dart';
 import '../features/onboarding/screens/onboarding_screen.dart';
+import '../features/profile/screens/profile_screen.dart';
 
 /// Screens only for logged-out users / onboarding.
 const _authRoutes = [
@@ -68,6 +69,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingScreen()),
       GoRoute(path: '/dashboard', builder: (_, _) => const DashboardScreen()),
+      GoRoute(path: '/profile', builder: (_, _) => const ProfileScreen()),
     ],
   );
 });
