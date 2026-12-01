@@ -9,44 +9,15 @@ import 'mock_people.dart';
 /// Delete this file (and mock_people.dart) once AppConstants.mockCircleApi
 /// is false for good.
 class MockCircleRepo implements CircleRepo {
-  final _requested = <String>{};
   bool _isSetUp = false;
 
   Future<void> _delay() => Future<void>.delayed(AppConstants.mockDelay);
-
-  CirclePerson _withStatus(CirclePerson p) => CirclePerson(
-    id: p.id,
-    name: p.name,
-    username: p.username,
-    phone: p.phone,
-    photoUrl: p.photoUrl,
-    color: p.color,
-    followStatus: _requested.contains(p.id)
-        ? FollowStatus.requested
-        : FollowStatus.none,
-  );
 
   @override
   Future<Either<List<CirclePerson>, ApiError>> searchUsers(String query) async {
     await _delay();
     final users = [...MockPeople.onApp, ...MockPeople.directory];
-    return Either.left(
-      users.where((p) => p.matches(query)).map(_withStatus).toList(),
-    );
-  }
-
-  @override
-  Future<Either<bool, ApiError>> sendFollowRequest(String userId) async {
-    await _delay();
-    _requested.add(userId);
-    return Either.left(true);
-  }
-
-  @override
-  Future<Either<bool, ApiError>> cancelFollowRequest(String userId) async {
-    await _delay();
-    _requested.remove(userId);
-    return Either.left(true);
+    return Either.left(users.where((p) => p.matches(query)).toList());
   }
 
   @override
@@ -57,8 +28,7 @@ class MockCircleRepo implements CircleRepo {
       CircleSummary(
         isSetUp: true,
         friends: MockPeople.friends,
-        pendingRequests: _requested.length,
-        incomingRequests: MockPeople.incomingRequests,
+        // Request counts come from the real follow API (CircleNotifier).
       ),
     );
   }

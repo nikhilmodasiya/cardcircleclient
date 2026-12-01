@@ -29,7 +29,10 @@ class ContactsApiService {
   /// DELETE /me/contacts (contacts permission turned off).
   Future<Map<String, dynamic>> deleteAll() async {
     final response = await _dio.delete(ApiEndpoints.contacts);
-    return response.data as Map<String, dynamic>;
+    // May answer with an empty body (204).
+    return response.data is Map<String, dynamic>
+        ? response.data as Map<String, dynamic>
+        : {'success': true};
   }
 }
 

@@ -50,8 +50,8 @@ class ProfileScreen extends ConsumerWidget {
               following: user?.followingCount ?? 0,
               followers: user?.followersCount ?? 0,
               requests: user?.followRequestsCount ?? 0,
-              onFollowingTap: () {},
-              onFollowersTap: () {},
+              onFollowingTap: () => context.push('/your-people?tab=following'),
+              onFollowersTap: () => context.push('/your-people'),
             ),
             const SizedBox(height: 16),
             _MenuCard(

@@ -18,6 +18,19 @@ class ApiEndpoints {
   static const String contactsSync = '/me/contacts/sync'; // POST full / delta
   static const String contactsMatches = '/me/contacts/matches'; // GET
 
+  // Follow
+  static String follow(String userId) => '/users/$userId/follow'; // POST/DEL
+  static const String followRequests = '/me/follow-requests'; // GET
+  static String acceptFollowRequest(String userId) =>
+      '/me/follow-requests/$userId/accept'; // POST
+  static String declineFollowRequest(String userId) =>
+      '/me/follow-requests/$userId/decline'; // POST
+  static const String followers = '/me/followers'; // GET ?limit=&cursor=
+  // TODO: confirm with the backend.
+  static String followerCards(String userId) =>
+      '/me/followers/$userId/cards'; // PUT { cardIds, newCardPolicy }
+  static const String following = '/me/following'; // GET ?limit=&cursor=
+
   // Cards
   static const String myCards = '/me/cards'; // GET list, POST add
   static String myCard(String id) => '/me/cards/$id'; // DELETE remove
@@ -33,7 +46,6 @@ class ApiEndpoints {
 
   // Circle
   static const String usersSearch = '/users/search'; // GET ?q=
-  static const String followRequests = '/follow-requests'; // POST / DELETE
   static const String circleSummary = '/circle/summary'; // GET
   static const String circleSetupDone = '/circle/setup-complete'; // POST
   static const String inviteLink = '/invites/link'; // GET

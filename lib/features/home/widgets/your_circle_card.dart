@@ -88,59 +88,68 @@ class YourCircleCard extends StatelessWidget {
                   ],
                 ),
               ],
-              if (incoming > 0) ...[
-                const SizedBox(height: 6),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(
-                      Icons.person_add_alt_rounded,
-                      size: 16,
-                      color: AppColors.primaryColor,
-                    ),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text.rich(
-                        TextSpan(
-                          children: [
+              // Always shown, so followers / requests are one tap away.
+              SizedBox(height: pending > 0 ? 6 : 14),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.person_add_alt_rounded,
+                    size: 16,
+                    color: incoming > 0
+                        ? AppColors.primaryColor
+                        : AppColors.textHint,
+                  ),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: incoming > 0
+                        ? Text.rich(
                             TextSpan(
-                              text: '$incoming ',
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w800,
-                              ),
+                              children: [
+                                TextSpan(
+                                  text: '$incoming ',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                TextSpan(
+                                  text: incoming == 1
+                                      ? AppStrings.personWantsToFollow
+                                      : AppStrings.peopleWantToFollow,
+                                ),
+                              ],
                             ),
-                            TextSpan(
-                              text: incoming == 1
-                                  ? AppStrings.personWantsToFollow
-                                  : AppStrings.peopleWantToFollow,
+                            style: const TextStyle(
+                              color: AppColors.textHeading,
+                              fontSize: 14,
                             ),
-                          ],
-                        ),
-                        style: const TextStyle(
-                          color: AppColors.textHeading,
-                          fontSize: 14,
-                        ),
+                          )
+                        : const Text(
+                            AppStrings.noNewFollowRequests,
+                            style: TextStyle(
+                              color: AppColors.textPrimary,
+                              fontSize: 14,
+                            ),
+                          ),
+                  ),
+                  TextButton(
+                    onPressed: onReview,
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      minimumSize: const Size(0, 32),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    child: const Text(
+                      AppStrings.review,
+                      style: TextStyle(
+                        color: AppColors.textLink,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
-                    TextButton(
-                      onPressed: onReview,
-                      style: TextButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 6),
-                        minimumSize: const Size(0, 32),
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
-                      child: const Text(
-                        AppStrings.review,
-                        style: TextStyle(
-                          color: AppColors.textLink,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+                  ),
+                ],
+              ),
               const SizedBox(height: 14),
               _ExploreButton(onTap: onExplore),
             ],

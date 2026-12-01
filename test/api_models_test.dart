@@ -2,7 +2,9 @@
 // return (see the comments on each model). Update when the backend confirms.
 import 'package:cardcircleclient/features/cards/models/credit_card.dart';
 import 'package:cardcircleclient/features/cards/models/gmail_import.dart';
+import 'package:cardcircleclient/features/circle/models/circle_card.dart';
 import 'package:cardcircleclient/features/circle/models/circle_person.dart';
+import 'package:cardcircleclient/features/circle/models/follow.dart';
 import 'package:cardcircleclient/features/home/models/journey.dart';
 import 'package:cardcircleclient/features/home/models/store.dart';
 import 'package:flutter/material.dart' show Color;
@@ -223,6 +225,40 @@ void main() {
     expect(matches.notOnApp.first.isOnApp, isFalse);
   });
 
+  test('FollowPage<FollowRequest>.fromJson', () {
+    final page = FollowPage.fromJson({
+      'data': [
+        {
+          'user': {
+            'id': 'e06e',
+            'username': 'jon',
+            'name': 'Jon Snow',
+            'photoUrl': null,
+            'followStatus': 'none',
+            'followedBy': 'requested',
+          },
+          'requestedAt': '2026-12-01T19:05:52.201Z',
+        },
+      ],
+      'nextCursor': null,
+    }, FollowRequest.fromJson);
+    expect(page.hasMore, isFalse);
+    final r = page.items.single;
+    expect(r.user.id, 'e06e');
+    expect(r.user.subtitle, '@jon');
+    expect(r.requestedAt, DateTime.utc(2026, 12, 1, 19, 5, 52, 201));
+  });
+
+  test('Follower.fromJson + FollowStatus "accepted"', () {
+    final f = Follower.fromJson({
+      'user': {'id': 'u1', 'username': 'jon', 'followStatus': 'accepted'},
+      'followedAt': '2026-12-01T19:14:29.216Z',
+      'newCardPolicy': 'ask',
+    });
+    expect(f.user.followStatus, FollowStatus.following);
+    expect(f.newCardPolicy, NewCardPolicy.ask);
+  });
+
   test('StoreMatch.fromJson', () {
     final match = StoreMatch.fromJson({
       'store': {'id': 'swiggy', 'name': 'Swiggy', 'category': 'Dining'},
@@ -293,5 +329,67 @@ void main() {
       'key': 'news',
       'state': 'seen',
     });
+  });
+
+  test('Follower shared cards + FollowPage total', () {
+    final page = FollowPage.fromJson({
+      'data': [
+        {
+          'user': {'id': 'u1', 'username': 'riya', 'cardCount': 4},
+          'cards': [
+            {'cardId': 158, 'shared': true},
+            {'cardId': 159, 'shared': false},
+          ],
+        },
+        {
+          'user': {'id': 'u2', 'username': 'dev'},
+          'sharedCardIds': [7, '8'],
+        },
+      ],
+      'nextCursor': null,
+      'total': 248,
+    }, Follower.fromJson);
+    expect(page.total, 248);
+    expect(page.items[0].sharedCardIds, ['158']);
+    expect(page.items[0].user.cardCount, 4);
+    expect(page.items[1].sharedCardIds, ['7', '8']);
+    expect(page.items[1].user.cardCount, isNull);
+  });
+
+  test('CircleCard.fromFriends groups by card, most held first', () {
+    const a = CreditCard(id: 'a', name: 'Ace', bank: 'Axis Bank');
+    const b = CreditCard(id: 'b', name: 'Magnus', bank: 'Axis Bank');
+    const friends = [
+      CircleFriend(id: 'f1', name: 'Riya', cards: [b]),
+      CircleFriend(id: 'f2', name: 'Dev', cards: [a, b]),
+    ];
+    final cards = CircleCard.fromFriends(friends);
+    expect(cards.map((c) => c.card.id), ['b', 'a']);
+    expect(cards.first.holders.map((f) => f.id), ['f1', 'f2']);
+    expect(cards.first.matches('riya'), isTrue);
+    expect(
+      CircleCard.isHeldIn(const [
+        CreditCard(id: 'x', name: 'ace', bank: 'axis bank'),
+      ], a),
+      isTrue,
+    );
+  });
+
+  test('CreditCard tags + applyUrl', () {
+    final card = CreditCard.fromJson({
+      'id': 158,
+      'name': 'Ace',
+      'bank': 'Axis Bank',
+      'applyUrl': 'https://x/apply',
+      'tags': [
+        {'label': '5% utilities', 'tone': 'green'},
+        {'label': 'Most used', 'tone': 'orange', 'icon': 'star'},
+        {'label': ''},
+      ],
+    });
+    expect(card.applyUrl, 'https://x/apply');
+    expect(card.tags.map((t) => t.label), ['5% utilities', 'Most used']);
+    expect(card.tags.last.tone, TagTone.orange);
+    expect(card.tags.last.starred, isTrue);
   });
 }

@@ -76,6 +76,7 @@ class PersonRow extends StatelessWidget {
     super.key,
     required this.person,
     required this.isRequested,
+    this.isFollowing = false,
     required this.isInvited,
     required this.onFollow,
     required this.onInvite,
@@ -83,6 +84,7 @@ class PersonRow extends StatelessWidget {
 
   final CirclePerson person;
   final bool isRequested;
+  final bool isFollowing; // approved: "Following", no action
   final bool isInvited;
   final VoidCallback onFollow;
   final VoidCallback onInvite;
@@ -132,13 +134,20 @@ class PersonRow extends StatelessWidget {
 
   Widget _action() {
     if (!person.isOnApp) {
-      return _PillButton(
+      return PillButton(
         label: isInvited ? AppStrings.invited : AppStrings.invite,
         filled: false,
         onTap: onInvite,
       );
     }
-    return _PillButton(
+    if (isFollowing) {
+      return PillButton(
+        label: AppStrings.following,
+        filled: false,
+        onTap: null,
+      );
+    }
+    return PillButton(
       label: isRequested ? AppStrings.requestedButton : AppStrings.follow,
       filled: !isRequested,
       onTap: onFollow,
@@ -146,8 +155,10 @@ class PersonRow extends StatelessWidget {
   }
 }
 
-class _PillButton extends StatelessWidget {
-  const _PillButton({
+/// Small rounded action button (Follow / Accept / Cancel ...).
+class PillButton extends StatelessWidget {
+  const PillButton({
+    super.key,
     required this.label,
     required this.filled,
     required this.onTap,
@@ -155,7 +166,7 @@ class _PillButton extends StatelessWidget {
 
   final String label;
   final bool filled;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {

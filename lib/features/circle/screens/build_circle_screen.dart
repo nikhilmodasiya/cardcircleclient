@@ -27,6 +27,7 @@ class BuildCircleScreen extends ConsumerWidget {
       key: ValueKey(p.id),
       person: p,
       isRequested: state.requested.contains(p.id),
+      isFollowing: state.following.contains(p.id),
       isInvited: state.invited.contains(p.id),
       onFollow: () => notifier.toggleFollow(p.id),
       onInvite: () => notifier.invite(p),

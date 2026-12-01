@@ -19,21 +19,6 @@ class CircleService {
     return response.data as Map<String, dynamic>;
   }
 
-  Future<Map<String, dynamic>> sendFollowRequest(String userId) async {
-    final response = await _dio.post(
-      ApiEndpoints.followRequests,
-      data: {'userId': userId},
-    );
-    return response.data as Map<String, dynamic>;
-  }
-
-  Future<Map<String, dynamic>> cancelFollowRequest(String userId) async {
-    final response = await _dio.delete(
-      '${ApiEndpoints.followRequests}/$userId',
-    );
-    return response.data as Map<String, dynamic>;
-  }
-
   /// -> data: CircleSummary
   Future<Map<String, dynamic>> getSummary() async {
     final response = await _dio.get(ApiEndpoints.circleSummary);

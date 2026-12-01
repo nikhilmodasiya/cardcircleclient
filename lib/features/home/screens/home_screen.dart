@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../../app/app_dimens.dart' show AppDimens;
 import '../../auth/provider/auth_provider.dart';
 import '../../circle/provider/circle_provider.dart';
-import '../../dashboard/provider/dashboard_provider.dart';
 import '../provider/home_provider.dart';
 import '../provider/journey_provider.dart';
 import '../widgets/all_set_banner.dart';
@@ -68,7 +67,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
 
     final circle = ref.watch(circleProvider);
-    final dashboard = ref.read(dashboardProvider.notifier);
     // Room for the floating tab bar (62 + 24 margin) + home indicator.
     final bottom = MediaQuery.paddingOf(context).bottom + 62 + 32;
 
@@ -91,9 +89,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ],
         YourCircleCard(
           circle: circle,
-          // TODO: open the follow requests screen when it exists.
-          onReview: () => context.push('/profile'),
-          onExplore: () => dashboard.selectTab(DashboardTab.community),
+          onReview: _openRequests,
+          onExplore: () => _openCircle('/circle'),
         ),
         const SizedBox(height: 28),
         bestCard,
@@ -101,12 +98,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  /// Opens a setup step; back on Home, GET /me/journey again (the server
-  /// may have marked the step done meanwhile).
+  /// Opens a setup step / circle screen. Back on Home, GET /me/journey and
+  /// the circle again: steps, friends and request counts may have changed.
   Future<void> _openSetup(String route) async {
     await context.push(route);
-    if (mounted) ref.read(journeyProvider.notifier).load();
+    if (!mounted) return;
+    ref.read(journeyProvider.notifier).load();
+    ref.read(circleProvider.notifier).load();
   }
+
+  /// Follow requests (Your people · Followers).
+  Future<void> _openRequests() => _openSetup('/your-people');
+
+  Future<void> _openCircle(String route) => _openSetup(route);
 
   /// Scroll to "Best card for the bill" and open the keyboard.
   Future<void> _tryItOnABill() async {

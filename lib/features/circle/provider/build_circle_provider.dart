@@ -10,6 +10,7 @@ import '../../../core/utils/message_utils.dart' show MessageUtils;
 import '../../home/provider/journey_provider.dart';
 import '../domain/repo/circle_repo.dart';
 import '../domain/repo/contacts_repo.dart';
+import '../domain/repo/follow_repo.dart';
 import '../domain/services/contacts_service.dart';
 import '../models/circle_person.dart';
 import 'circle_provider.dart';
@@ -23,6 +24,7 @@ class BuildCircleState {
     this.onApp = const [],
     this.notOnApp = const [],
     this.requested = const {},
+    this.following = const {},
     this.invited = const {},
     this.query = '',
     this.results = const [],
@@ -36,6 +38,7 @@ class BuildCircleState {
   final List<CirclePerson> onApp; // "From your contacts"
   final List<CirclePerson> notOnApp; // "Not on CardCircle yet"
   final Set<String> requested; // follow requests sent (person ids)
+  final Set<String> following; // already approved (person ids)
   final Set<String> invited; // invites sent (person ids)
   final String query;
   final List<CirclePerson> results; // search results for [query]
@@ -51,6 +54,7 @@ class BuildCircleState {
     List<CirclePerson>? onApp,
     List<CirclePerson>? notOnApp,
     Set<String>? requested,
+    Set<String>? following,
     Set<String>? invited,
     String? query,
     List<CirclePerson>? results,
@@ -63,6 +67,7 @@ class BuildCircleState {
     onApp: onApp ?? this.onApp,
     notOnApp: notOnApp ?? this.notOnApp,
     requested: requested ?? this.requested,
+    following: following ?? this.following,
     invited: invited ?? this.invited,
     query: query ?? this.query,
     results: results ?? this.results,
@@ -94,12 +99,20 @@ class BuildCircleNotifier extends Notifier<BuildCircleState> {
     return const BuildCircleState();
   }
 
-  /// Ids the server says are already requested.
-  Set<String> _requestedFrom(Iterable<CirclePerson> people) => {
-    ...state.requested,
-    for (final p in people)
-      if (p.followStatus == FollowStatus.requested) p.id,
-  };
+  /// Takes the server's follow status for [people] (requested / following).
+  void _takeStatuses(Iterable<CirclePerson> people) {
+    final requested = {...state.requested};
+    final following = {...state.following};
+    for (final p in people) {
+      if (_inFlight.contains(p.id)) continue; // a tap is on its way
+      _put(requested, p.id, p.followStatus == FollowStatus.requested);
+      _put(following, p.id, p.followStatus == FollowStatus.following);
+    }
+    state = state.copyWith(requested: requested, following: following);
+  }
+
+  static void _put(Set<String> set, String id, bool value) =>
+      value ? set.add(id) : set.remove(id);
 
   // ---------------- Contacts ----------------
 
@@ -173,8 +186,8 @@ class BuildCircleNotifier extends Notifier<BuildCircleState> {
       isSynced: true,
       onApp: matches.onApp,
       notOnApp: matches.notOnApp,
-      requested: _requestedFrom(matches.onApp),
     );
+    _takeStatuses(matches.onApp);
   }
 
   // ---------------- Search ----------------
@@ -198,9 +211,9 @@ class BuildCircleNotifier extends Notifier<BuildCircleState> {
           );
           state = state.copyWith(
             results: [...users, ...contacts],
-            requested: _requestedFrom(users),
             isSearching: false,
           );
+          _takeStatuses(users);
         },
         (e) {
           state = state.copyWith(results: [], isSearching: false);
@@ -212,25 +225,47 @@ class BuildCircleNotifier extends Notifier<BuildCircleState> {
 
   // ---------------- Follow / invite ----------------
 
-  /// Follow <-> cancel request. Updates at once, undoes on error.
+  /// Follow (POST /users/{id}/follow) <-> cancel the request (DELETE).
+  /// Updates at once, undoes on error. People already followed are left
+  /// alone (unfollow is not offered here).
   Future<void> toggleFollow(String id) async {
-    if (!_inFlight.add(id)) return;
+    if (state.following.contains(id) || !_inFlight.add(id)) return;
+    final follow = ref.read(followRepoProvider);
     final wasRequested = state.requested.contains(id);
     _setRequested(id, !wasRequested);
-    final result = wasRequested
-        ? await _repo.cancelFollowRequest(id)
-        : await _repo.sendFollowRequest(id);
+    if (wasRequested) {
+      final result = await follow.unfollow(id);
+      _inFlight.remove(id);
+      if (!ref.mounted) return;
+      if (result.isLeft) return _refreshHome();
+      _setRequested(id, true);
+      _messages.showErrorMessage(result.getRight().message);
+      return;
+    }
+    final result = await follow.follow(id);
     _inFlight.remove(id);
     if (!ref.mounted) return;
-    if (result.isRight) {
-      _setRequested(id, wasRequested);
-      _messages.showErrorMessage(result.getRight().message);
-    }
+    result.fold(
+      (status) {
+        _refreshHome();
+        // The server may approve at once.
+        if (status != FollowStatus.following) return;
+        _setRequested(id, false);
+        state = state.copyWith(following: {...state.following, id});
+      },
+      (e) {
+        _setRequested(id, false);
+        _messages.showErrorMessage(e.message);
+      },
+    );
   }
+
+  /// Home's circle counts + journey after a follow change.
+  void _refreshHome() => ref.read(circleProvider.notifier).refreshSoon();
 
   void _setRequested(String id, bool value) {
     final requested = {...state.requested};
-    value ? requested.add(id) : requested.remove(id);
+    _put(requested, id, value);
     state = state.copyWith(requested: requested);
   }
 

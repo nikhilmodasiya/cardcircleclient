@@ -15,16 +15,18 @@ String initialsOf(String name) {
   return letters.isEmpty ? '?' : letters.join().toUpperCase();
 }
 
-/// Follow state between the user and an app user.
+/// Follow state between the user and an app user
+/// (API `followStatus` / `followedBy`: "none" | "requested" | "accepted").
 enum FollowStatus {
   none,
   requested, // request sent, waiting for approval
   following; // approved -> in the circle
 
-  static FollowStatus fromKey(Object? key) => values.firstWhere(
-    (s) => s.name == '$key'.toLowerCase(),
-    orElse: () => FollowStatus.none,
-  );
+  static FollowStatus fromKey(Object? key) {
+    final k = '$key'.toLowerCase();
+    if (k == 'accepted') return FollowStatus.following;
+    return values.firstWhere((s) => s.name == k, orElse: () => none);
+  }
 }
 
 /// Someone from contacts / search on the "Build your circle" screen.
@@ -41,6 +43,7 @@ class CirclePerson {
     this.phone,
     this.photoUrl,
     this.followStatus = FollowStatus.none,
+    this.cardCount,
     this._color,
   });
 
@@ -50,11 +53,30 @@ class CirclePerson {
   final String? phone; // "+91 98200 41172"
   final String? photoUrl;
   final FollowStatus followStatus;
+  final int? cardCount; // their cards, when the API sends it
   final Color? _color;
 
   Color get color => _color ?? avatarColorFor(id);
   bool get isOnApp => username != null;
   String get initials => initialsOf(name);
+
+  CirclePerson withStatus(FollowStatus status) => CirclePerson(
+    id: id,
+    name: name,
+    username: username,
+    phone: phone,
+    photoUrl: photoUrl,
+    followStatus: status,
+    cardCount: cardCount,
+    color: _color,
+  );
+
+  String get firstName => name.trim().isEmpty
+      ? displayName
+      : name.trim().split(RegExp(r'\s+')).first;
+
+  /// Name, else "@username".
+  String get displayName => name.isNotEmpty ? name : '@${username ?? ''}';
 
   /// "@rohang" for app users, the phone number for everyone else.
   String get subtitle => isOnApp ? '@$username' : (phone ?? '');
@@ -66,6 +88,9 @@ class CirclePerson {
     phone: JsonUtils.toStr(json['phone']),
     photoUrl: JsonUtils.toStr(json['photoUrl']),
     followStatus: FollowStatus.fromKey(json['followStatus']),
+    cardCount: json['cardCount'] == null
+        ? null
+        : JsonUtils.toInt(json['cardCount']),
   );
 
   /// Local search (contacts list + mock).
@@ -82,29 +107,34 @@ class CirclePerson {
 
 /// A friend already in the circle (Home "Your circle" card).
 ///
-/// API: { "id": "u9", "name": "Rahul Kumar", "photoUrl": null,
-///        "cards": [CreditCard] }
+/// API: { "id": "u9", "name": "Rahul Kumar", "username": "rahulk",
+///        "photoUrl": null, "cards": [CreditCard] }
+/// Each card may carry "tags" and "applyUrl" (friend profile).
 class CircleFriend {
   const CircleFriend({
     required this.id,
     required this.name,
     required this.cards,
+    this.username,
     this.photoUrl,
     this._color,
   });
 
   final String id;
   final String name;
+  final String? username;
   final String? photoUrl;
   final List<CreditCard> cards; // cards they share with the circle
   final Color? _color;
 
   Color get color => _color ?? avatarColorFor(id);
   String get initials => initialsOf(name);
+  String get firstName => name.trim().split(RegExp(r'\s+')).first;
 
   factory CircleFriend.fromJson(Map<String, dynamic> json) => CircleFriend(
     id: json['id']?.toString() ?? '',
     name: json['name']?.toString() ?? '',
+    username: JsonUtils.toStr(json['username']),
     photoUrl: JsonUtils.toStr(json['photoUrl']),
     cards: ((json['cards'] as List?) ?? const [])
         .whereType<Map>()
@@ -130,6 +160,15 @@ class CircleSummary {
   final int? cardCount; // from the server; else counted from friends
   final int pendingRequests; // sent by the user, not approved yet
   final int incomingRequests; // "2 people want to follow you"
+
+  CircleSummary withRequests({required int pending, required int incoming}) =>
+      CircleSummary(
+        isSetUp: isSetUp,
+        friends: friends,
+        cardCount: cardCount,
+        pendingRequests: pending,
+        incomingRequests: incoming,
+      );
 
   factory CircleSummary.fromJson(Map<String, dynamic> data) => CircleSummary(
     isSetUp: data['isSetUp'] == true,

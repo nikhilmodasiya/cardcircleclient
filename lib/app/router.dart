@@ -8,6 +8,11 @@ import '../features/auth/screens/login_screen.dart';
 import '../features/auth/screens/otp_screen.dart';
 import '../features/cards/screens/add_cards_screen.dart';
 import '../features/circle/screens/build_circle_screen.dart';
+import '../features/circle/provider/your_people_provider.dart' show PeopleTab;
+import '../features/circle/models/circle_person.dart' show CircleFriend;
+import '../features/circle/screens/friend_profile_screen.dart';
+import '../features/circle/screens/your_circle_screen.dart';
+import '../features/circle/screens/your_people_screen.dart';
 import '../features/config/screens/force_update_screen.dart';
 import '../features/dashboard/screens/dashboard_screen.dart';
 import '../features/onboarding/screens/onboarding_screen.dart';
@@ -76,6 +81,25 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/build-circle',
         builder: (_, _) => const BuildCircleScreen(),
+      ),
+      GoRoute(path: '/circle', builder: (_, _) => const YourCircleScreen()),
+      GoRoute(
+        path: '/friend/:id',
+        builder: (_, state) => FriendProfileScreen(
+          friendId: state.pathParameters['id']!,
+          friend: state.extra is CircleFriend
+              ? state.extra! as CircleFriend
+              : null,
+        ),
+      ),
+      // /your-people?tab=following|followers (default followers)
+      GoRoute(
+        path: '/your-people',
+        builder: (_, state) => YourPeopleScreen(
+          initialTab: state.uri.queryParameters['tab'] == 'following'
+              ? PeopleTab.following
+              : PeopleTab.followers,
+        ),
       ),
     ],
   );

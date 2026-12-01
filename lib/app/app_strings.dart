@@ -150,6 +150,7 @@ class AppStrings {
   static const String requestPending = 'request pending';
   static const String peopleWantToFollow = 'people want to follow you';
   static const String personWantsToFollow = 'person wants to follow you';
+  static const String noNewFollowRequests = 'No new follow requests';
   static const String review = 'Review';
   static const String exploreYourCircle = 'Explore your circle';
 
@@ -256,6 +257,86 @@ class AppStrings {
       'Join me on CardCircle. We pick the best card at every bill: ';
   static const String contactsPermissionDenied =
       'Please allow contacts access in Settings to find your friends';
+
+  // Follow requests
+  static const String followRequests = 'Follow requests';
+  static const String requestsReceived = 'Received';
+  static const String requestsSent = 'Sent';
+  static const String accept = 'Accept';
+  static const String decline = 'Decline';
+  static const String noRequestsReceived = 'No one has asked to follow you.';
+  static const String noRequestsSent = 'You have no requests waiting.';
+  static const String chooseWhatTheySee = 'Choose what they see';
+  static const String chooseWhatTheySeeBody =
+      'They only see the cards you pick here.';
+  static const String noCardsToShare =
+      'You have no cards yet. They can follow you and see cards you share later.';
+  static const String followRequestAccepted = 'Follow request accepted';
+
+  // Your people (Following / Followers)
+  static const String yourPeople = 'Your people';
+  static const String waiting = 'waiting'; // "2 waiting"
+  static const String approve = 'Approve';
+  static const String requestDeclined = 'Request declined';
+  static const String undo = 'Undo';
+  static const String approveHint =
+      'When you approve, you pick which of your cards they can see.';
+  static const String eyeHint =
+      'The eye shows how many of your cards each follower sees. '
+      'Tap it to change.';
+  static const String followBack = 'Follow back';
+  static const String sharedCardsUpdated = 'Updated what they see';
+  static const String noFollowersYet = 'No one follows you yet.';
+  static const String notFollowingAnyone = "You don't follow anyone yet.";
+  static const String requestsYouSent = 'Requests you sent';
+  static const String peopleYouFollow = 'People you follow';
+  static const String unfollow = 'Unfollow';
+  static const String unfollowTitle = 'Unfollow?';
+  static const String unfollowBody =
+      "You will stop seeing their cards. You'll need to ask again to follow.";
+  static const String cardOne = 'card'; // "1 card"
+  static const String cardMany = 'cards'; // "4 cards"
+
+  // Approve / change what they see
+  static const String approveRequestOf = 'Approve'; // "Approve Rohan's request"
+  static const String requestSuffix = "'s request";
+  static const String pickCardsBodyA = 'Pick the cards ';
+  static const String pickCardsBodyB =
+      ' can see once approved. Card numbers are never shared.';
+  static const String changeWhatSees = 'Change what ';
+  static const String sees = ' sees';
+  static const String onlySeesBodyB =
+      ' only sees the cards you pick. Card numbers are never shared.';
+  static const String yourCardsLabel = 'Your cards';
+  static const String visible = 'visible'; // "2 of 2 visible"
+  static const String of = 'of';
+  static const String hideAll = 'Hide all';
+  static const String showAll = 'Show all';
+  static const String approveAndShare = 'Approve & share';
+  static const String approveWithoutCards = 'Approve without cards';
+  static const String declineRequest = 'Decline request';
+  static const String nowFollowsYou = ' now follows you';
+  static const String canSee = ' can see ';
+  static const String ofYourCards =
+      ' of your cards. Card numbers are never shared.';
+  static const String followRequestSent = 'Follow request sent';
+
+  // Friend profile
+  static const String inCommon = 'in common'; // "2 in common"
+  static const String possessiveCards = "'s cards"; // "Riya's cards"
+  static const String apply = 'Apply';
+  static const String youHaveIt = 'You have it';
+
+  // Your circle (Friends / Cards)
+  static const String searchFriendOrCard = 'Search a friend or a card';
+  static const String tabFriends = 'Friends';
+  static const String youToo = 'You too';
+  static const String noFriendsInCircle =
+      'No one in your circle yet. Tap + to add friends.';
+  static const String noCardsInCircle =
+      'Your friends have not shared any cards yet.';
+  static const String nothingMatches = 'Nothing matches your search';
+  static const String noCardsShared = 'No cards shared with you yet.';
 
   // Force update
   static const String updateRequired = 'Update required';

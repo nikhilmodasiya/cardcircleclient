@@ -30,6 +30,13 @@ class AppPalette {
   static const Color greenBanner = Color(0xFF1A9A52);
   static const Color teal = Color(0xFF27C2A0);
   static const Color red = Color(0xFFF44336);
+  static const Color redDeep = Color(0xFFD92D20);
+
+  // Tags
+  static const Color orange = Color(0xFFD46A12);
+  static const Color orangeTint = Color(0xFFFBE7D6);
+  static const Color purple = Color(0xFF8E3AB5);
+  static const Color purpleTint = Color(0xFFF0E1F6);
 
   // Card chip
   static const Color goldLight = Color(0xFFF3DA8C);
@@ -86,6 +93,17 @@ class AppColors {
   ];
   static const Color reward = AppPalette.greenBright; // "6% back"
   static const Color error = AppPalette.red;
+  static const Color destructiveText = AppPalette.redDeep; // "Decline request"
+
+  // ---------------- Tags (card perks) ----------------
+  static const Color tagGreen = success;
+  static const Color tagGreenTint = successTint;
+  static const Color tagBlue = primaryColor;
+  static const Color tagBlueTint = primaryTint;
+  static const Color tagOrange = AppPalette.orange;
+  static const Color tagOrangeTint = AppPalette.orangeTint;
+  static const Color tagPurple = AppPalette.purple;
+  static const Color tagPurpleTint = AppPalette.purpleTint;
 
   // ---------------- Buttons ----------------
   static const Color buttonPrimary = primaryColor;

@@ -63,6 +63,38 @@ enum CardSource {
       '$key'.toLowerCase() == 'gmail' ? CardSource.gmail : CardSource.manual;
 }
 
+/// Colour of a [CardTag] chip.
+enum TagTone {
+  green,
+  blue,
+  orange,
+  purple;
+
+  static TagTone fromKey(Object? key) => values.firstWhere(
+    (t) => t.name == '$key'.toLowerCase(),
+    orElse: () => TagTone.green,
+  );
+}
+
+/// Small chip under a card on a friend's profile ("5% utilities",
+/// "Most used").
+///
+/// API: { "label": "Most used", "tone": "orange", "icon": "star" }
+/// TODO: confirm the shape with the backend.
+class CardTag {
+  const CardTag(this.label, {this.tone = TagTone.green, this.starred = false});
+
+  final String label;
+  final TagTone tone;
+  final bool starred; // ★ before the label
+
+  factory CardTag.fromJson(Map<String, dynamic> json) => CardTag(
+    json['label']?.toString() ?? '',
+    tone: TagTone.fromKey(json['tone']),
+    starred: json['icon'] == 'star',
+  );
+}
+
 /// Card network + its tier, e.g. "Visa Signature".
 ///
 /// API: { "slug": "visa", "name": "Visa", "label": "Visa",
@@ -159,6 +191,8 @@ class CreditCard {
     this.options = const [],
     this.held = false,
     this.source = CardSource.manual,
+    this.tags = const [],
+    this.applyUrl,
   });
 
   final String id; // option id (what the API adds / removes)
@@ -175,6 +209,8 @@ class CreditCard {
   final List<CardOption> options; // only on search results
   final bool held; // search result: already in the user's wallet
   final CardSource source;
+  final List<CardTag> tags; // perks shown on a friend's profile
+  final String? applyUrl; // "Apply" on a friend's profile
 
   /// More than one network / tier to pick from.
   bool get canChangeNetwork => options.length > 1;
@@ -217,6 +253,12 @@ class CreditCard {
       options: options,
       held: json['held'] == true,
       source: CardSource.fromKey(json['source']),
+      tags: ((json['tags'] as List?) ?? const [])
+          .whereType<Map>()
+          .map((t) => CardTag.fromJson(t.cast<String, dynamic>()))
+          .where((t) => t.label.isNotEmpty)
+          .toList(),
+      applyUrl: JsonUtils.toStr(json['applyUrl']),
     );
   }
 
@@ -241,6 +283,8 @@ class CreditCard {
       variant: variant,
       options: free,
       source: source,
+      tags: tags,
+      applyUrl: applyUrl,
     ).withOption(free.first);
   }
 
@@ -261,9 +305,11 @@ class CreditCard {
     options: options,
     held: held,
     source: source,
+    tags: tags,
+    applyUrl: applyUrl,
   );
 
-  CreditCard copyWith({CardSource? source}) => CreditCard(
+  CreditCard copyWith({CardSource? source, List<CardTag>? tags}) => CreditCard(
     id: id,
     name: name,
     bank: bank,
@@ -277,6 +323,8 @@ class CreditCard {
     options: options,
     held: held,
     source: source ?? this.source,
+    tags: tags ?? this.tags,
+    applyUrl: applyUrl,
   );
 
   /// Search match on card name or bank ("hdfc", "mill"). Used by the mock.
