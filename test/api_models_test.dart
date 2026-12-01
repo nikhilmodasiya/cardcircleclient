@@ -3,6 +3,7 @@
 import 'package:cardcircleclient/features/cards/models/credit_card.dart';
 import 'package:cardcircleclient/features/cards/models/gmail_import.dart';
 import 'package:cardcircleclient/features/circle/models/circle_person.dart';
+import 'package:cardcircleclient/features/home/models/journey.dart';
 import 'package:cardcircleclient/features/home/models/store.dart';
 import 'package:flutter/material.dart' show Color;
 import 'package:flutter_test/flutter_test.dart';
@@ -212,5 +213,64 @@ void main() {
     expect(match.card?.name, 'Millennia');
     expect(match.rate, 6.0);
     expect(match.ownerName, 'Divya Rao');
+  });
+
+  test('Journey.fromJson: GET /me/journey data', () {
+    final journey = Journey.fromJson({
+      'next': 'home',
+      'onboarding': {'step': 'done', 'completedAt': '2026-12-01T10:04:00.000Z'},
+      'setup': {
+        'done': 1,
+        'total': 2,
+        'complete': false,
+        'dismissed': false,
+        'steps': [
+          {
+            'key': 'cards',
+            'status': 'done',
+            'count': 4,
+            'at': '2026-12-01T10:06:12.000Z',
+          },
+          {'key': 'circle', 'status': 'pending', 'count': 0, 'at': null},
+        ],
+      },
+      'features': [
+        {'key': 'best_card', 'status': 'unexplored', 'at': null},
+        {
+          'key': 'gmail_import',
+          'status': 'explored',
+          'at': '2026-12-01T10:05:40.000Z',
+        },
+      ],
+      'unexploredCount': 10,
+    });
+    expect(journey.next, 'home');
+    expect(journey.onboarding.isDone, isTrue);
+    expect(journey.setup.done, 1);
+    expect(journey.setup.total, 2);
+    expect(journey.setup.complete, isFalse);
+    final cards = journey.setup.step(JourneyStep.cards)!;
+    expect(cards.isDone, isTrue);
+    expect(cards.count, 4);
+    expect(cards.at, DateTime.utc(2026, 12, 1, 10, 6, 12));
+    final circle = journey.setup.step(JourneyStep.circle)!;
+    expect(circle.isDone, isFalse);
+    expect(circle.at, isNull);
+    expect(journey.features.map((f) => f.isExplored), [false, true]);
+    expect(journey.unexploredCount, 10);
+  });
+
+  test('Journey.fromJson survives missing fields', () {
+    final journey = Journey.fromJson({});
+    expect(journey.setup.steps, isEmpty);
+    expect(journey.setup.step(JourneyStep.cards), isNull);
+    expect(journey.features, isEmpty);
+  });
+
+  test('JourneyMark.toJson: POST /me/journey/marks item', () {
+    expect(const JourneyMark(JourneyFeature.news).toJson(), {
+      'key': 'news',
+      'state': 'seen',
+    });
   });
 }

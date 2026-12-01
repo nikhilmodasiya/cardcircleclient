@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/app_constants.dart' show AppConstants;
 import '../../../app/app_strings.dart' show AppStrings;
 import '../../../core/utils/message_utils.dart' show MessageUtils;
+import '../../home/provider/journey_provider.dart';
 import '../domain/repo/cards_repo.dart';
 import '../domain/services/gmail_auth_service.dart';
 import '../models/credit_card.dart';
@@ -119,7 +120,10 @@ class AddCardsNotifier extends Notifier<AddCardsState> {
     final result = await _repo.connectGmail(authCode);
     if (!ref.mounted) return;
     state = state.copyWith(isConnecting: false);
-    result.fold(_applyImport, (e) => _messages.showErrorMessage(e.message));
+    result.fold((import) {
+      _applyImport(import);
+      ref.read(journeyProvider.notifier).markSeen(JourneyFeature.gmailImport);
+    }, (e) => _messages.showErrorMessage(e.message));
   }
 
   Future<void> _refreshImport() async {

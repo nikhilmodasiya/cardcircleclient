@@ -45,6 +45,7 @@ dependencies:
   url_launcher: ^6.3.3
   image_picker: ^1.2.4
   lottie: ^3.8.2
+  flutter_contacts: ^2.6.0
 
 dev_dependencies:
   flutter_test:

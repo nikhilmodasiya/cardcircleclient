@@ -10,6 +10,8 @@ class ApiEndpoints {
   static const String mePhoto = '/me/photo';
   static const String usernameAvailable = '/users/username-available';
   static const String config = '/config';
+  static const String journey = '/me/journey'; // GET Home setup steps
+  static const String journeyMarks = '/me/journey/marks'; // POST
 
   // Cards
   static const String myCards = '/me/cards'; // GET list, POST add

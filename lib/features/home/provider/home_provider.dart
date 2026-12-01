@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/app_constants.dart' show AppConstants;
 import '../../cards/provider/cards_provider.dart';
 import '../../circle/provider/circle_provider.dart';
+import 'journey_provider.dart';
 
 /// Everything the Home tab shows.
 class HomeState {
@@ -12,7 +14,7 @@ class HomeState {
     this.allSetDismissed = false,
   });
 
-  final bool isLoading; // first cards / circle load still running
+  final bool isLoading; // first journey load still running
   final int cardCount; // cards in the user's wallet
   final bool hasCircle; // step 2 done ("Swipe to enter CardCircle")
   final bool allSetDismissed; // "You're all set" banner closed
@@ -36,24 +38,43 @@ class HomeState {
   );
 }
 
+/// Steps come from GET /me/journey. If that call fails, falls back to the
+/// wallet / circle the app already has.
 class HomeNotifier extends Notifier<HomeState> {
   @override
   HomeState build() {
-    final cardCount = ref.watch(cardsProvider.select((s) => s.myCards.length));
-    final hasCircle = ref.watch(circleProvider.select((s) => s.isSetUp));
+    final journey = ref.watch(journeyProvider);
+    final setup = journey.journey?.setup;
+
+    final localCards = ref.watch(cardsProvider.select((s) => s.myCards.length));
+    final localCircle = ref.watch(circleProvider.select((s) => s.isSetUp));
     final cardsLoaded = ref.watch(cardsProvider.select((s) => s.isLoaded));
     final circleLoaded = ref.watch(circleProvider.select((s) => s.isLoaded));
+
+    final cardsStep = setup?.step(JourneyStep.cards);
+    final circleStep = setup?.step(JourneyStep.circle);
+
     return HomeState(
-      isLoading: !cardsLoaded || !circleLoaded,
-      cardCount: cardCount,
-      hasCircle: hasCircle,
-      // Keep the banner closed when cards / circle change later.
-      allSetDismissed: stateOrNull?.allSetDismissed ?? false,
+      isLoading:
+          !journey.isLoaded ||
+          (setup == null && (!cardsLoaded || !circleLoaded)),
+      cardCount: cardsStep == null
+          ? localCards
+          : (cardsStep.isDone ? cardsStep.count : 0),
+      // Circle API is mocked: the server never sees the circle step done.
+      hasCircle: AppConstants.mockCircleApi
+          ? localCircle
+          : (circleStep?.isDone ?? localCircle),
+      // Closed on the server, or in this session (kept across rebuilds).
+      allSetDismissed:
+          (setup?.dismissed ?? false) ||
+          (stateOrNull?.allSetDismissed ?? false),
     );
   }
 
   /// "Close" on the "You're all set" banner.
-  /// TODO: remember on the server so it doesn't come back after a restart.
+  /// TODO: save on the server (journey `setup.dismissed`) once there is an
+  /// endpoint for it; until then it comes back after a restart.
   void dismissAllSet() => state = state.copyWith(allSetDismissed: true);
 }
 

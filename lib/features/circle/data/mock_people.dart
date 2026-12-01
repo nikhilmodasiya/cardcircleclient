@@ -11,18 +11,6 @@ class MockPeople {
   static const _amber = AppPalette.amber;
   static const _lime = AppPalette.lime;
 
-  /// What the phone's address book "returns".
-  static const phoneContacts = [
-    PhoneContact(name: 'Aditya Bose', phone: '+91 98111 20001'),
-    PhoneContact(name: 'Sneha Pillai', phone: '+91 98111 20002'),
-    PhoneContact(name: 'Rohan Gupta', phone: '+91 98111 20003'),
-    PhoneContact(name: 'Priya Desai', phone: '+91 98111 20004'),
-    PhoneContact(name: 'Vikram Sethi', phone: '+91 98111 20005'),
-    PhoneContact(name: 'Ishaan Malhotra', phone: '+91 98200 41172'),
-    PhoneContact(name: 'Pooja Reddy', phone: '+91 99870 23318'),
-    PhoneContact(name: 'Manav Khanna', phone: '+91 90040 77651'),
-  ];
-
   /// Contacts that are on CardCircle.
   static const onApp = [
     CirclePerson(id: 'u1', name: 'Aditya Bose', username: 'adib', color: _pink),
@@ -49,28 +37,6 @@ class MockPeople {
       name: 'Vikram Sethi',
       username: 'vikrams',
       color: _cyan,
-    ),
-  ];
-
-  /// Contacts not on CardCircle yet.
-  static const notOnApp = [
-    CirclePerson(
-      id: 'c1',
-      name: 'Ishaan Malhotra',
-      phone: '+91 98200 41172',
-      color: _pink,
-    ),
-    CirclePerson(
-      id: 'c2',
-      name: 'Pooja Reddy',
-      phone: '+91 99870 23318',
-      color: _amber,
-    ),
-    CirclePerson(
-      id: 'c3',
-      name: 'Manav Khanna',
-      phone: '+91 90040 77651',
-      color: _lime,
     ),
   ];
 

@@ -90,20 +90,33 @@ class BuildCircleScreen extends ConsumerWidget {
             ] else if (!state.isSynced) ...[
               SyncContactsTile(
                 isLoading: state.isSyncing,
+                needsSettings: state.contactsBlocked,
                 onSync: notifier.syncContacts,
               ),
               const SizedBox(height: 12),
             ] else ...[
               const SizedBox(height: 8),
-              SectionLabel(
-                AppStrings.fromYourContacts,
-                trailing: requestedLabel,
-              ),
-              ListGroup(children: [for (final p in state.onApp) row(p)]),
-              const SizedBox(height: 22),
-              const SectionLabel(AppStrings.notOnCardCircleYet),
-              ListGroup(children: [for (final p in state.notOnApp) row(p)]),
-              const SizedBox(height: 12),
+              if (state.onApp.isNotEmpty) ...[
+                SectionLabel(
+                  AppStrings.fromYourContacts,
+                  trailing: requestedLabel,
+                ),
+                ListGroup(children: [for (final p in state.onApp) row(p)]),
+                const SizedBox(height: 22),
+              ],
+              if (state.notOnApp.isNotEmpty) ...[
+                const SectionLabel(AppStrings.notOnCardCircleYet),
+                ListGroup(children: [for (final p in state.notOnApp) row(p)]),
+                const SizedBox(height: 12),
+              ],
+              if (state.onApp.isEmpty && state.notOnApp.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(4, 0, 4, 14),
+                  child: Text(
+                    AppStrings.noContactsFound,
+                    style: TextStyle(color: AppColors.textHint, fontSize: 13),
+                  ),
+                ),
             ],
             InviteLinkTile(onTap: notifier.invite),
             const SizedBox(height: 14),

@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../../app/app_strings.dart' show AppStrings;
 import '../../../core/utils/message_utils.dart';
+import '../../home/provider/journey_provider.dart';
 import '../domain/repo/auth_repo.dart';
 import 'auth_provider.dart';
 
@@ -59,6 +60,9 @@ class ProfilePhotoNotifier extends Notifier<ProfilePhotoState> {
       (user) {
         ref.read(authProvider.notifier).updateUser(user); // new photoUrl
         state = const ProfilePhotoState();
+        ref
+            .read(journeyProvider.notifier)
+            .markSeen(JourneyFeature.profilePhoto);
         MessageUtils().showSuccessMessage(user.message);
       },
       (error) {

@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../app/app_constants.dart' show AppConstants;
 import '../../../app/app_strings.dart' show AppStrings;
 import '../../../core/utils/message_utils.dart' show MessageUtils;
+import '../../home/provider/journey_provider.dart';
 import '../domain/repo/circle_repo.dart';
 import '../domain/services/contacts_service.dart';
 import '../models/circle_person.dart';
@@ -16,6 +17,7 @@ class BuildCircleState {
   const BuildCircleState({
     this.isSynced = false,
     this.isSyncing = false,
+    this.contactsBlocked = false,
     this.onApp = const [],
     this.notOnApp = const [],
     this.requested = const {},
@@ -28,6 +30,7 @@ class BuildCircleState {
 
   final bool isSynced;
   final bool isSyncing;
+  final bool contactsBlocked; // permission off for good -> "Open settings"
   final List<CirclePerson> onApp; // "From your contacts"
   final List<CirclePerson> notOnApp; // "Not on CardCircle yet"
   final Set<String> requested; // follow requests sent (person ids)
@@ -42,6 +45,7 @@ class BuildCircleState {
   BuildCircleState copyWith({
     bool? isSynced,
     bool? isSyncing,
+    bool? contactsBlocked,
     List<CirclePerson>? onApp,
     List<CirclePerson>? notOnApp,
     Set<String>? requested,
@@ -53,6 +57,7 @@ class BuildCircleState {
   }) => BuildCircleState(
     isSynced: isSynced ?? this.isSynced,
     isSyncing: isSyncing ?? this.isSyncing,
+    contactsBlocked: contactsBlocked ?? this.contactsBlocked,
     onApp: onApp ?? this.onApp,
     notOnApp: notOnApp ?? this.notOnApp,
     requested: requested ?? this.requested,
@@ -70,6 +75,7 @@ class BuildCircleNotifier extends Notifier<BuildCircleState> {
 
   CircleRepo get _repo => ref.read(circleRepoProvider);
   MessageUtils get _messages => MessageUtils();
+  JourneyNotifier get _journey => ref.read(journeyProvider.notifier);
 
   @override
   BuildCircleState build() {
@@ -86,26 +92,41 @@ class BuildCircleNotifier extends Notifier<BuildCircleState> {
 
   // ---------------- Contacts ----------------
 
+  /// "Sync": read the address book, then ask the server who is on the app.
+  /// When permission is off for good, the tile opens Settings instead; the
+  /// next tap asks again (the user may have turned it on there).
   Future<void> syncContacts() async {
     if (state.isSyncing || state.isSynced) return;
+    final contactsService = ref.read(contactsServiceProvider);
+    if (state.contactsBlocked) {
+      state = state.copyWith(contactsBlocked: false);
+      await contactsService.openSettings();
+      return;
+    }
     state = state.copyWith(isSyncing: true);
-    final contacts = await ref.read(contactsServiceProvider).readContacts();
+    final (access, contacts) = await contactsService.readContacts();
     if (!ref.mounted) return;
-    if (contacts == null) {
-      state = state.copyWith(isSyncing: false);
+    if (access != ContactsAccess.granted) {
+      state = state.copyWith(
+        isSyncing: false,
+        contactsBlocked: access == ContactsAccess.blocked,
+      );
       _messages.showErrorMessage(AppStrings.contactsPermissionDenied);
       return;
     }
     final result = await _repo.matchContacts(contacts);
     if (!ref.mounted) return;
     result.fold(
-      (matches) => state = state.copyWith(
-        isSyncing: false,
-        isSynced: true,
-        onApp: matches.onApp,
-        notOnApp: matches.notOnApp,
-        requested: _requestedFrom(matches.onApp),
-      ),
+      (matches) {
+        state = state.copyWith(
+          isSyncing: false,
+          isSynced: true,
+          onApp: matches.onApp,
+          notOnApp: matches.notOnApp,
+          requested: _requestedFrom(matches.onApp),
+        );
+        _journey.markSeen(JourneyFeature.contactsSync);
+      },
       (e) {
         state = state.copyWith(isSyncing: false);
         _messages.showErrorMessage(e.message);
@@ -191,6 +212,8 @@ class BuildCircleNotifier extends Notifier<BuildCircleState> {
       _messages.showErrorMessage(AppStrings.cannotOpenLink);
       return;
     }
+    if (!ref.mounted) return;
+    _journey.markSeen(JourneyFeature.inviteSent);
     if (person != null && ref.mounted) {
       state = state.copyWith(invited: {...state.invited, person.id});
     }

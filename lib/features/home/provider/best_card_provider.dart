@@ -7,6 +7,7 @@ import '../../cards/provider/cards_provider.dart';
 import '../../circle/provider/circle_provider.dart';
 import '../domain/repo/best_card_repo.dart';
 import '../models/store.dart';
+import 'journey_provider.dart';
 
 export '../models/store.dart' show StoreMatch;
 
@@ -67,7 +68,12 @@ class BestCardNotifier extends Notifier<BestCardState> {
         .getBestCards(query.trim());
     if (!ref.mounted || state.query != query) return; // user kept typing
     result.fold(
-      (matches) => state = state.copyWith(matches: matches, isLoading: false),
+      (matches) {
+        state = state.copyWith(matches: matches, isLoading: false);
+        if (query.trim().isNotEmpty) {
+          ref.read(journeyProvider.notifier).markSeen(JourneyFeature.bestCard);
+        }
+      },
       // Keep the last rows; the section is not worth an error snackbar.
       (_) => state = state.copyWith(isLoading: false),
     );

@@ -9,10 +9,12 @@ class SyncContactsTile extends StatelessWidget {
     super.key,
     required this.isLoading,
     required this.onSync,
+    this.needsSettings = false,
   });
 
   final bool isLoading;
   final VoidCallback onSync;
+  final bool needsSettings; // permission off for good -> "Open settings"
 
   @override
   Widget build(BuildContext context) {
@@ -53,18 +55,18 @@ class SyncContactsTile extends StatelessWidget {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               else
-                const Row(
+                Row(
                   children: [
                     Text(
-                      AppStrings.sync,
-                      style: TextStyle(
+                      needsSettings ? AppStrings.openSettings : AppStrings.sync,
+                      style: const TextStyle(
                         color: AppColors.textLink,
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    SizedBox(width: 4),
-                    Icon(
+                    const SizedBox(width: 4),
+                    const Icon(
                       Icons.arrow_forward_rounded,
                       size: 16,
                       color: AppColors.primaryColor,

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/app_images.dart' show AppImages;
 import '../../../app/app_strings.dart' show AppStrings;
+import '../../home/provider/journey_provider.dart';
 
 /// The 4 tabs from Figma "06 · Home" tab bar.
 enum DashboardTab {
@@ -35,7 +36,17 @@ class DashboardNotifier extends Notifier<DashboardState> {
   @override
   DashboardState build() => const DashboardState();
 
-  void selectTab(DashboardTab tab) => state = state.copyWith(tab: tab);
+  void selectTab(DashboardTab tab) {
+    state = state.copyWith(tab: tab);
+    final feature = switch (tab) {
+      DashboardTab.community => JourneyFeature.community,
+      DashboardTab.news => JourneyFeature.news,
+      _ => null,
+    };
+    if (feature != null) {
+      ref.read(journeyProvider.notifier).markSeen(feature);
+    }
+  }
 
   /// Call this when the notifications API is ready.
   void setUnreadNotifications(int count) =>

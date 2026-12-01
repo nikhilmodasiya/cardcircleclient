@@ -236,6 +236,8 @@ class AppStrings {
   static const String syncContactsBody =
       'See who is already here. You pick who to follow.';
   static const String sync = 'Sync';
+  static const String openSettings = 'Settings';
+  static const String noContactsFound = 'No contacts with a phone number found';
   static const String inviteWithLink = 'Invite with a link';
   static const String inviteWithLinkBody = 'For friends who are not here yet';
   static const String circleFootnote =
