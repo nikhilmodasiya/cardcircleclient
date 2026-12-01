@@ -66,15 +66,36 @@ class JourneyNotifier extends Notifier<JourneyState> {
     );
     if (explored == true || !_marked.add(key)) return;
 
-    final result = await ref.read(journeyRepoProvider).mark([JourneyMark(key)]);
-    if (!ref.mounted) return;
-    result.fold(
+    if (!await _mark(JourneyMark(key))) _marked.remove(key); // retry later
+  }
+
+  /// "Done" / "Skip" on a setup step, e.g. (JourneyStep.circle,
+  /// JourneyMark.skipped). Shows the error; true when saved.
+  Future<bool> markStep(String key, String markState) =>
+      _mark(JourneyMark(key, state: markState), showError: true);
+
+  /// "Close" on the Home setup panel ("You're all set"). Silent.
+  Future<void> dismissSetupPanel() => _mark(
+    const JourneyMark(JourneyMark.setupPanel, state: JourneyMark.dismissed),
+  );
+
+  /// POST /me/journey/marks. The response is the whole updated journey, so
+  /// no GET after it.
+  Future<bool> _mark(JourneyMark mark, {bool showError = false}) async {
+    final result = await ref.read(journeyRepoProvider).mark([mark]);
+    if (!ref.mounted) return false;
+    return result.fold(
       (journey) {
-        // Response carries the updated journey; ignore an empty one.
-        if (journey.setup.steps.isEmpty) return;
-        state = JourneyState(isLoaded: true, journey: journey);
+        // Ignore an empty one.
+        if (journey.setup.steps.isNotEmpty) {
+          state = JourneyState(isLoaded: true, journey: journey);
+        }
+        return true;
       },
-      (_) => _marked.remove(key), // try again next time
+      (error) {
+        if (showError) MessageUtils().showErrorMessage(error.message);
+        return false;
+      },
     );
   }
 }

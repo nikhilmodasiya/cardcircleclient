@@ -182,24 +182,45 @@ void main() {
     expect(summary.incomingRequests, 2);
   });
 
-  test('ContactMatches.fromJson', () {
-    final matches = ContactMatches.fromJson({
-      'onApp': [
-        {
+  test('ContactMatches.label uses the phonebook name', () {
+    ContactMatch match(String? phone, Map<String, dynamic> user) =>
+        ContactMatch.fromJson({'phone': phone, 'user': user});
+    final matches = ContactMatches.label(
+      const [
+        PhoneContact(name: 'Rahul Office', phone: '+919876543210'),
+        PhoneContact(name: 'Pooja Reddy', phone: '+919987023318'),
+        PhoneContact(name: '', phone: '+919811120001'),
+      ],
+      [
+        match('+919876543210', {
           'id': 'u1',
+          'name': 'Rahul Kumar',
+          'username': 'rahul_k',
+          'followStatus': 'requested',
+        }),
+        // Deleted from the phone since the last sync -> CardCircle name.
+        match('+919000000000', {
+          'id': 'u2',
           'name': 'Aditya Bose',
           'username': 'adib',
-          'followStatus': 'requested',
-        },
+        }),
+        // No phone, no name -> username.
+        match(null, {'id': 'u3', 'username': 'divya'}),
       ],
-      'notOnApp': [
-        {'name': 'Pooja Reddy', 'phone': '+91 99870 23318'},
-      ],
-    });
-    expect(matches.onApp.single.isOnApp, isTrue);
-    expect(matches.onApp.single.followStatus, FollowStatus.requested);
-    expect(matches.notOnApp.single.isOnApp, isFalse);
-    expect(matches.notOnApp.single.subtitle, '+91 99870 23318');
+    );
+    expect(matches.onApp.map((p) => p.name), [
+      'Aditya Bose',
+      'divya',
+      'Rahul Office',
+    ]);
+    final rahul = matches.onApp.last;
+    expect(rahul.subtitle, '@rahul_k');
+    expect(rahul.followStatus, FollowStatus.requested);
+    expect(matches.notOnApp.map((p) => p.name), [
+      'Pooja Reddy',
+      '+91 98111 20001',
+    ]);
+    expect(matches.notOnApp.first.isOnApp, isFalse);
   });
 
   test('StoreMatch.fromJson', () {

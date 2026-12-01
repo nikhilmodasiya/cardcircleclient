@@ -13,6 +13,11 @@ class ApiEndpoints {
   static const String journey = '/me/journey'; // GET Home setup steps
   static const String journeyMarks = '/me/journey/marks'; // POST
 
+  // Contacts (phone numbers only, never names)
+  static const String contacts = '/me/contacts'; // DELETE all synced numbers
+  static const String contactsSync = '/me/contacts/sync'; // POST full / delta
+  static const String contactsMatches = '/me/contacts/matches'; // GET
+
   // Cards
   static const String myCards = '/me/cards'; // GET list, POST add
   static String myCard(String id) => '/me/cards/$id'; // DELETE remove
@@ -27,7 +32,6 @@ class ApiEndpoints {
   static const String gmail = '/cards/gmail'; // DELETE disconnect
 
   // Circle
-  static const String contactsMatch = '/contacts/match'; // POST
   static const String usersSearch = '/users/search'; // GET ?q=
   static const String followRequests = '/follow-requests'; // POST / DELETE
   static const String circleSummary = '/circle/summary'; // GET

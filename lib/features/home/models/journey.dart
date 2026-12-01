@@ -80,11 +80,13 @@ class JourneySetup {
   );
 }
 
-/// { "key": "cards", "status": "done", "count": 4, "at": "..." }
+/// { "key": "cards", "status": "done" | "skipped" | "pending",
+///   "count": 4, "at": "..." }
 class JourneyStep {
   const JourneyStep({
     required this.key,
     this.isDone = false,
+    this.isSkipped = false,
     this.count = 0,
     this.at,
   });
@@ -93,13 +95,15 @@ class JourneyStep {
   static const String circle = 'circle'; // Step 2 "Build your circle"
 
   final String key;
-  final bool isDone; // status "done" (else "pending")
+  final bool isDone; // status "done"
+  final bool isSkipped; // status "skipped" (user tapped Skip)
   final int count; // cards added / people in the circle
   final DateTime? at; // when it was done
 
   factory JourneyStep.fromJson(Map<String, dynamic> json) => JourneyStep(
     key: JsonUtils.toStr(json['key']) ?? '',
     isDone: json['status'] == 'done',
+    isSkipped: json['status'] == 'skipped',
     count: JsonUtils.toInt(json['count']),
     at: _date(json['at']),
   );
@@ -135,12 +139,20 @@ class JourneyFeature {
 }
 
 /// One item of POST /me/journey/marks: { "key": "news", "state": "seen" }.
+///   feature seen:        (JourneyFeature.news, seen)
+///   circle step:         (JourneyStep.circle, done | skipped)
+///   setup panel closed:  (setupPanel, dismissed)
 class JourneyMark {
   const JourneyMark(this.key, {this.state = seen});
 
-  static const String seen = 'seen';
+  static const String setupPanel = 'setup_panel'; // Home setup / all-set card
 
-  final String key; // a [JourneyFeature] key, or e.g. "intro"
+  static const String seen = 'seen';
+  static const String done = 'done';
+  static const String skipped = 'skipped';
+  static const String dismissed = 'dismissed';
+
+  final String key; // a [JourneyFeature] / [JourneyStep] key, or [setupPanel]
   final String state;
 
   Map<String, String> toJson() => {'key': key, 'state': state};

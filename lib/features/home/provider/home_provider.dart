@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/app_constants.dart' show AppConstants;
 import '../../cards/provider/cards_provider.dart';
 import '../../circle/provider/circle_provider.dart';
 import 'journey_provider.dart';
@@ -16,7 +15,7 @@ class HomeState {
 
   final bool isLoading; // first journey load still running
   final int cardCount; // cards in the user's wallet
-  final bool hasCircle; // step 2 done ("Swipe to enter CardCircle")
+  final bool hasCircle; // step 2 done or skipped
   final bool allSetDismissed; // "You're all set" banner closed
 
   bool get hasCards => cardCount > 0; // step 1 done
@@ -61,10 +60,12 @@ class HomeNotifier extends Notifier<HomeState> {
       cardCount: cardsStep == null
           ? localCards
           : (cardsStep.isDone ? cardsStep.count : 0),
-      // Circle API is mocked: the server never sees the circle step done.
-      hasCircle: AppConstants.mockCircleApi
-          ? localCircle
-          : (circleStep?.isDone ?? localCircle),
+      // Done or skipped on the server (follow / invite, or the Done / Skip
+      // mark). The local circle covers the mocked circle API.
+      hasCircle:
+          (circleStep?.isDone ?? false) ||
+          (circleStep?.isSkipped ?? false) ||
+          localCircle,
       // Closed on the server, or in this session (kept across rebuilds).
       allSetDismissed:
           (setup?.dismissed ?? false) ||
@@ -72,10 +73,12 @@ class HomeNotifier extends Notifier<HomeState> {
     );
   }
 
-  /// "Close" on the "You're all set" banner.
-  /// TODO: save on the server (journey `setup.dismissed`) once there is an
-  /// endpoint for it; until then it comes back after a restart.
-  void dismissAllSet() => state = state.copyWith(allSetDismissed: true);
+  /// "Close" on the "You're all set" banner: hidden at once, saved on the
+  /// server as `setup_panel: dismissed` (comes back as `setup.dismissed`).
+  void dismissAllSet() {
+    state = state.copyWith(allSetDismissed: true);
+    ref.read(journeyProvider.notifier).dismissSetupPanel();
+  }
 }
 
 /// autoDispose: fresh state after logout / next login.

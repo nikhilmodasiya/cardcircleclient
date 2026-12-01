@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -8,6 +9,7 @@ import '../../../app/app_strings.dart' show AppStrings;
 import '../../../core/utils/message_utils.dart' show MessageUtils;
 import '../../home/provider/journey_provider.dart';
 import '../domain/repo/circle_repo.dart';
+import '../domain/repo/contacts_repo.dart';
 import '../domain/services/contacts_service.dart';
 import '../models/circle_person.dart';
 import 'circle_provider.dart';
@@ -38,7 +40,7 @@ class BuildCircleState {
   final String query;
   final List<CirclePerson> results; // search results for [query]
   final bool isSearching; // search call running
-  final bool isEntering; // "Swipe to enter" call running
+  final bool isEntering; // "Swipe to enter" / "Skip" call running
 
   bool get hasQuery => query.trim().isNotEmpty;
 
@@ -72,14 +74,23 @@ class BuildCircleState {
 class BuildCircleNotifier extends Notifier<BuildCircleState> {
   Timer? _searchDebounce;
   final _inFlight = <String>{}; // follow / cancel calls running
+  bool _refreshing = false; // silent contacts refresh running
 
   CircleRepo get _repo => ref.read(circleRepoProvider);
+  ContactsRepo get _contactsRepo => ref.read(contactsRepoProvider);
   MessageUtils get _messages => MessageUtils();
   JourneyNotifier get _journey => ref.read(journeyProvider.notifier);
 
   @override
   BuildCircleState build() {
-    ref.onDispose(() => _searchDebounce?.cancel());
+    // Back in the foreground: the phonebook or the permission may have
+    // changed in the meantime.
+    final lifecycle = AppLifecycleListener(onResume: _refresh);
+    ref.onDispose(() {
+      _searchDebounce?.cancel();
+      lifecycle.dispose();
+    });
+    Future.microtask(_refresh); // synced before -> lists without a tap
     return const BuildCircleState();
   }
 
@@ -92,7 +103,8 @@ class BuildCircleNotifier extends Notifier<BuildCircleState> {
 
   // ---------------- Contacts ----------------
 
-  /// "Sync": read the address book, then ask the server who is on the app.
+  /// "Sync": read the address book, send its numbers (never names), then
+  /// show who is on the app under the name saved in the phonebook.
   /// When permission is off for good, the tile opens Settings instead; the
   /// next tap asks again (the user may have turned it on there).
   Future<void> syncContacts() async {
@@ -112,25 +124,56 @@ class BuildCircleNotifier extends Notifier<BuildCircleState> {
         contactsBlocked: access == ContactsAccess.blocked,
       );
       _messages.showErrorMessage(AppStrings.contactsPermissionDenied);
+      unawaited(_contactsRepo.forget()); // turned off after an earlier sync
       return;
     }
-    final result = await _repo.matchContacts(contacts);
+    final result = await _contactsRepo.sync(contacts);
     if (!ref.mounted) return;
     result.fold(
       (matches) {
-        state = state.copyWith(
-          isSyncing: false,
-          isSynced: true,
-          onApp: matches.onApp,
-          notOnApp: matches.notOnApp,
-          requested: _requestedFrom(matches.onApp),
-        );
+        _showContacts(matches);
         _journey.markSeen(JourneyFeature.contactsSync);
       },
       (e) {
         state = state.copyWith(isSyncing: false);
         _messages.showErrorMessage(e.message);
       },
+    );
+  }
+
+  /// Silent sync (no prompt, no spinner, no error) when this device synced
+  /// before: on open and when the app comes back to the foreground.
+  /// Permission turned off -> delete the numbers on the server.
+  Future<void> _refresh() async {
+    if (_refreshing || state.isSyncing) return;
+    if (!state.isSynced && !await _contactsRepo.hasSynced()) return;
+    _refreshing = true;
+    try {
+      final (access, contacts) = await ref
+          .read(contactsServiceProvider)
+          .readContacts(ask: false);
+      if (!ref.mounted) return;
+      if (access != ContactsAccess.granted) {
+        await _contactsRepo.forget();
+        if (ref.mounted) {
+          state = state.copyWith(isSynced: false, onApp: [], notOnApp: []);
+        }
+        return;
+      }
+      final result = await _contactsRepo.sync(contacts);
+      if (ref.mounted && result.isLeft) _showContacts(result.getLeft());
+    } finally {
+      _refreshing = false;
+    }
+  }
+
+  void _showContacts(ContactMatches matches) {
+    state = state.copyWith(
+      isSyncing: false,
+      isSynced: true,
+      onApp: matches.onApp,
+      notOnApp: matches.notOnApp,
+      requested: _requestedFrom(matches.onApp),
     );
   }
 
@@ -221,11 +264,24 @@ class BuildCircleNotifier extends Notifier<BuildCircleState> {
 
   // ---------------- Done ----------------
 
-  /// "Swipe to enter CardCircle". true when saved.
-  Future<bool> enter() async {
+  /// "Swipe to enter CardCircle" (Done). true when saved.
+  Future<bool> enter() => _finish(JourneyMark.done);
+
+  /// "Skip": step 2 marked skipped on the server. true when saved.
+  Future<bool> skip() => _finish(JourneyMark.skipped);
+
+  /// Marks the circle step on the server (POST /me/journey/marks; the
+  /// response is the new journey, so Home needs no extra GET).
+  Future<bool> _finish(String markState) async {
     if (state.isEntering) return false;
     state = state.copyWith(isEntering: true);
-    final ok = await ref.read(circleProvider.notifier).completeSetup();
+    var ok = true;
+    if (markState == JourneyMark.done) {
+      ok = await ref.read(circleProvider.notifier).completeSetup();
+    }
+    if (ok && ref.mounted) {
+      ok = await _journey.markStep(JourneyStep.circle, markState);
+    }
     if (ref.mounted) state = state.copyWith(isEntering: false);
     return ok;
   }

@@ -7,6 +7,7 @@ import '../../auth/provider/auth_provider.dart';
 import '../../circle/provider/circle_provider.dart';
 import '../../dashboard/provider/dashboard_provider.dart';
 import '../provider/home_provider.dart';
+import '../provider/journey_provider.dart';
 import '../widgets/all_set_banner.dart';
 import '../widgets/best_card_section.dart';
 import '../widgets/home_setup_view.dart';
@@ -58,8 +59,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         stepsDone: home.stepsDone,
         cardCount: home.cardCount,
         circleDone: home.hasCircle,
-        onAddCards: () => context.push('/add-cards'),
-        onBuildCircle: () => context.push('/build-circle'),
+        onAddCards: () => _openSetup('/add-cards'),
+        onBuildCircle: () => _openSetup('/build-circle'),
         footer: [
           if (home.hasCards) ...[const SizedBox(height: 28), bestCard],
         ],
@@ -98,6 +99,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         bestCard,
       ],
     );
+  }
+
+  /// Opens a setup step; back on Home, GET /me/journey again (the server
+  /// may have marked the step done meanwhile).
+  Future<void> _openSetup(String route) async {
+    await context.push(route);
+    if (mounted) ref.read(journeyProvider.notifier).load();
   }
 
   /// Scroll to "Best card for the bill" and open the keyboard.

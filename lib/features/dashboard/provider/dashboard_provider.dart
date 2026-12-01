@@ -37,7 +37,12 @@ class DashboardNotifier extends Notifier<DashboardState> {
   DashboardState build() => const DashboardState();
 
   void selectTab(DashboardTab tab) {
+    final from = state.tab;
     state = state.copyWith(tab: tab);
+    // Back on Home: the setup panel comes from GET /me/journey.
+    if (tab == DashboardTab.home && from != DashboardTab.home) {
+      ref.read(journeyProvider.notifier).load();
+    }
     final feature = switch (tab) {
       DashboardTab.community => JourneyFeature.community,
       DashboardTab.news => JourneyFeature.news,

@@ -15,12 +15,8 @@ import '../services/circle_service.dart';
 /// - [ApiCircleRepo]  real API (via [CircleService])
 /// - [MockCircleRepo] in-memory data until the API is ready
 /// Switch with AppConstants.mockCircleApi.
+/// "Sync contacts" is in ContactsRepo (real API).
 abstract class CircleRepo {
-  /// Which contacts are on CardCircle ("Sync contacts").
-  Future<Either<ContactMatches, ApiError>> matchContacts(
-    List<PhoneContact> contacts,
-  );
-
   /// "Username or phone number" search.
   Future<Either<List<CirclePerson>, ApiError>> searchUsers(String query);
 
@@ -40,14 +36,6 @@ abstract class CircleRepo {
 class ApiCircleRepo implements CircleRepo {
   ApiCircleRepo(this._service);
   final CircleService _service;
-
-  @override
-  Future<Either<ContactMatches, ApiError>> matchContacts(
-    List<PhoneContact> contacts,
-  ) => apiCall(
-    () => _service.matchContacts(contacts.map((c) => c.toJson()).toList()),
-    (json) => ContactMatches.fromJson(dataOf(json)),
-  );
 
   @override
   Future<Either<List<CirclePerson>, ApiError>> searchUsers(String query) =>

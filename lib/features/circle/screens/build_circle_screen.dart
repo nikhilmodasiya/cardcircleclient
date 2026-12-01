@@ -48,7 +48,14 @@ class BuildCircleScreen extends ConsumerWidget {
             24,
           ),
           children: [
-            SetupHeader(label: AppStrings.stepTwoOfTwo, onBack: context.pop),
+            SetupHeader(
+              label: AppStrings.stepTwoOfTwo,
+              onBack: context.pop,
+              onSkip: () async {
+                final ok = await notifier.skip();
+                if (ok && context.mounted) context.pop();
+              },
+            ),
             const SizedBox(height: 16),
             const _StepBars(total: 2, done: 2),
             const SizedBox(height: 24),

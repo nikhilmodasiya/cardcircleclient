@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../app/app_colors.dart' show AppColors;
+import '../app/app_strings.dart' show AppStrings;
 
 /// White rounded box with thin dividers between rows
 /// ("Your cards", contact lists, popular stores).
@@ -74,12 +75,19 @@ class SectionLabel extends StatelessWidget {
   }
 }
 
-/// Back button on the left, small grey label on the right ("Set up · cards").
+/// Back button on the left, small grey label on the right ("Set up · cards"),
+/// then "Skip" when [onSkip] is set.
 class SetupHeader extends StatelessWidget {
-  const SetupHeader({super.key, required this.label, required this.onBack});
+  const SetupHeader({
+    super.key,
+    required this.label,
+    required this.onBack,
+    this.onSkip,
+  });
 
   final String label;
   final VoidCallback onBack;
+  final VoidCallback? onSkip;
 
   @override
   Widget build(BuildContext context) {
@@ -113,6 +121,20 @@ class SetupHeader extends StatelessWidget {
             fontWeight: FontWeight.w600,
           ),
         ),
+        if (onSkip != null) ...[
+          const SizedBox(width: 4),
+          TextButton(
+            onPressed: onSkip,
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.primaryColor,
+              textStyle: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            child: const Text(AppStrings.skip),
+          ),
+        ],
       ],
     );
   }

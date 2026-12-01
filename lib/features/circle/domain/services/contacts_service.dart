@@ -13,13 +13,16 @@ enum ContactsAccess {
 
 /// Reads the phone's contacts (flutter_contacts).
 class ContactsService {
-  /// Asks for permission if needed, then reads every contact's numbers.
-  /// One [PhoneContact] per unique number (E.164), sorted by name.
+  /// Asks for permission if needed ([ask] false: only checks, no prompt),
+  /// then reads every contact's numbers. One [PhoneContact] per unique number
+  /// (E.164; a number under two contacts keeps the first), sorted by name.
   /// [ContactsAccess.granted] also covers iOS 18 "limited" access.
-  Future<(ContactsAccess, List<PhoneContact>)> readContacts() async {
-    final status = await FlutterContacts.permissions.request(
-      PermissionType.read,
-    );
+  Future<(ContactsAccess, List<PhoneContact>)> readContacts({
+    bool ask = true,
+  }) async {
+    final status = ask
+        ? await FlutterContacts.permissions.request(PermissionType.read)
+        : await FlutterContacts.permissions.check(PermissionType.read);
     switch (status) {
       case PermissionStatus.granted || PermissionStatus.limited:
         break;
@@ -38,16 +41,14 @@ class ContactsService {
       for (final p in c.phones) {
         final phone = PhoneUtils.normalize(p.normalizedNumber ?? p.number);
         if (phone == null || !seen.add(phone)) continue;
-        final name = c.displayName?.trim() ?? '';
         result.add(
-          PhoneContact(
-            name: name.isEmpty ? PhoneUtils.format(phone) : name,
-            phone: phone,
-          ),
+          PhoneContact(name: c.displayName?.trim() ?? '', phone: phone),
         );
       }
     }
-    result.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    result.sort(
+      (a, b) => a.label.toLowerCase().compareTo(b.label.toLowerCase()),
+    );
     return (ContactsAccess.granted, result);
   }
 

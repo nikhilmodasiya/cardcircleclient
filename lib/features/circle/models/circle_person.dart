@@ -2,6 +2,7 @@ import 'package:flutter/material.dart' show Color;
 
 import '../../../app/app_colors.dart' show AppColors;
 import '../../../core/utils/json_utils.dart';
+import '../../../core/utils/phone_utils.dart';
 import '../../cards/models/credit_card.dart';
 
 /// Avatar colour picked from the id, so a person keeps the same colour.
@@ -144,29 +145,84 @@ class CircleSummary {
   );
 }
 
-/// POST /contacts/match -> data: { "onApp": [CirclePerson],
-///                                 "notOnApp": [CirclePerson] }
+/// One item of GET /me/contacts/matches (and of the sync response's
+/// `matches`): a number the user synced that belongs to a CardCircle user.
+///
+/// { "phone": "+919876543210",
+///   "user": { "id", "username", "name", "photoUrl", "followStatus" } }
+class ContactMatch {
+  const ContactMatch({this.phone, required this.user});
+
+  final String? phone; // E.164; null when the server can't say which number
+  final Map<String, dynamic> user;
+
+  factory ContactMatch.fromJson(Map<String, dynamic> json) => ContactMatch(
+    phone: JsonUtils.toStr(json['phone']),
+    user: (json['user'] as Map?)?.cast<String, dynamic>() ?? const {},
+  );
+
+  /// Shown under the name saved in the phonebook, else their CardCircle
+  /// name, else their username (contact deleted since the last sync).
+  CirclePerson toPerson(Map<String, String> nameByPhone) {
+    final person = CirclePerson.fromJson(user);
+    final saved = phone == null ? null : nameByPhone[phone];
+    final name = [
+      saved,
+      person.name,
+      person.username,
+    ].firstWhere((n) => n != null && n.trim().isNotEmpty, orElse: () => '');
+    return CirclePerson(
+      id: person.id,
+      name: name!,
+      username: person.username,
+      phone: phone == null ? null : PhoneUtils.format(phone!),
+      photoUrl: person.photoUrl,
+      followStatus: person.followStatus,
+    );
+  }
+}
+
+/// "Build your circle" lists, made on the device from the phonebook and the
+/// server's matches (the server never gets contact names).
 class ContactMatches {
   const ContactMatches({this.onApp = const [], this.notOnApp = const []});
 
   final List<CirclePerson> onApp; // "From your contacts"
   final List<CirclePerson> notOnApp; // "Not on CardCircle yet"
 
-  factory ContactMatches.fromJson(Map<String, dynamic> data) {
-    List<CirclePerson> people(String key) => ((data[key] as List?) ?? const [])
-        .whereType<Map>()
-        .map((p) => CirclePerson.fromJson(p.cast<String, dynamic>()))
-        .toList();
-    return ContactMatches(onApp: people('onApp'), notOnApp: people('notOnApp'));
+  factory ContactMatches.label(
+    List<PhoneContact> contacts,
+    List<ContactMatch> matches,
+  ) {
+    final nameByPhone = {
+      for (final c in contacts)
+        if (c.name.isNotEmpty) c.phone: c.name,
+    };
+    final matched = {for (final m in matches) m.phone};
+    final onApp = [for (final m in matches) m.toPerson(nameByPhone)]
+      ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    return ContactMatches(
+      onApp: onApp,
+      notOnApp: [
+        for (final c in contacts)
+          if (!matched.contains(c.phone))
+            CirclePerson(
+              id: c.phone,
+              name: c.label,
+              phone: PhoneUtils.format(c.phone),
+            ),
+      ],
+    );
   }
 }
 
-/// A contact read from the phone.
+/// A contact read from the phone. Stays on the device: only [phone] is ever
+/// sent to the server.
 class PhoneContact {
   const PhoneContact({required this.name, required this.phone});
 
-  final String name;
-  final String phone;
+  final String name; // phonebook display name, '' when the contact has none
+  final String phone; // E.164
 
-  Map<String, dynamic> toJson() => {'name': name, 'phone': phone};
+  String get label => name.isEmpty ? PhoneUtils.format(phone) : name;
 }

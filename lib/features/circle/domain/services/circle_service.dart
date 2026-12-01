@@ -10,17 +10,6 @@ class CircleService {
   CircleService(this._dio);
   final Dio _dio;
 
-  /// body: { "contacts": [{ name, phone }] } -> data: ContactMatches
-  Future<Map<String, dynamic>> matchContacts(
-    List<Map<String, dynamic>> contacts,
-  ) async {
-    final response = await _dio.post(
-      ApiEndpoints.contactsMatch,
-      data: {'contacts': contacts},
-    );
-    return response.data as Map<String, dynamic>;
-  }
-
   /// -> data: { "users": [CirclePerson] }
   Future<Map<String, dynamic>> searchUsers(String query) async {
     final response = await _dio.get(

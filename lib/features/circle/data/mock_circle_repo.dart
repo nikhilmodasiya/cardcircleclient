@@ -1,7 +1,6 @@
 import '../../../app/app_constants.dart' show AppConstants;
 import '../../../core/error/api_error.dart';
 import '../../../core/utils/either.dart';
-import '../../../core/utils/phone_utils.dart';
 import '../domain/repo/circle_repo.dart';
 import '../models/circle_person.dart';
 import 'mock_people.dart';
@@ -26,27 +25,6 @@ class MockCircleRepo implements CircleRepo {
         ? FollowStatus.requested
         : FollowStatus.none,
   );
-
-  @override
-  Future<Either<ContactMatches, ApiError>> matchContacts(
-    List<PhoneContact> contacts,
-  ) async {
-    await _delay();
-    // No matching without the API: every real contact is "not on CardCircle
-    // yet" (Invite). Fake app users are still found by search.
-    return Either.left(
-      ContactMatches(
-        notOnApp: [
-          for (final c in contacts)
-            CirclePerson(
-              id: c.phone,
-              name: c.name,
-              phone: PhoneUtils.format(c.phone),
-            ),
-        ],
-      ),
-    );
-  }
 
   @override
   Future<Either<List<CirclePerson>, ApiError>> searchUsers(String query) async {

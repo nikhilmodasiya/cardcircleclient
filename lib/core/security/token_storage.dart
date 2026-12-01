@@ -1,4 +1,4 @@
-import 'dart:convert' show base64Url;
+import 'dart:convert' show base64Url, jsonDecode, jsonEncode;
 import 'dart:math' show Random;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,6 +16,8 @@ class TokenStorage {
   static const _refreshKey = 'refresh_token';
   static const _installIdKey = 'install_id';
   static const _profileCompleteKey = 'profile_complete';
+  static const _contactsTokenKey = 'contacts_sync_token';
+  static const _contactsPhonesKey = 'contacts_synced_phones';
 
   Future<void> save(AuthTokens t) async {
     await _storage.write(key: _accessKey, value: t.accessToken);
@@ -33,6 +35,30 @@ class TokenStorage {
   Future<bool> get isProfileComplete async =>
       (await _storage.read(key: _profileCompleteKey)) == 'true';
 
+  /// Contacts sync: the server's `syncToken` and the numbers it has (for the
+  /// next delta). Belongs to this login, so [clear] removes it too.
+  Future<String?> get contactsSyncToken =>
+      _storage.read(key: _contactsTokenKey);
+
+  Future<Set<String>> get contactsSyncedPhones async {
+    final saved = await _storage.read(key: _contactsPhonesKey);
+    if (saved == null || saved.isEmpty) return {};
+    return (jsonDecode(saved) as List).cast<String>().toSet();
+  }
+
+  Future<void> saveContactsSync(String token, Set<String> phones) async {
+    await _storage.write(key: _contactsTokenKey, value: token);
+    await _storage.write(
+      key: _contactsPhonesKey,
+      value: jsonEncode([...phones]),
+    );
+  }
+
+  Future<void> clearContactsSync() async {
+    await _storage.delete(key: _contactsTokenKey);
+    await _storage.delete(key: _contactsPhonesKey);
+  }
+
   /// Random id created once per install. Sent as device.installId on verify.
   /// NOT removed on logout.
   Future<String> installId() async {
@@ -49,6 +75,7 @@ class TokenStorage {
     await _storage.delete(key: _accessKey);
     await _storage.delete(key: _refreshKey);
     await _storage.delete(key: _profileCompleteKey);
+    await clearContactsSync();
   }
 }
 
