@@ -167,7 +167,7 @@ class _OnboardingPage extends StatelessWidget {
             data.title,
             textAlign: TextAlign.center,
             style: const TextStyle(
-              color: AppColors.colorBlack,
+              color: AppColors.textHeading,
               fontSize: 32,
               height: 1.1,
               letterSpacing: -0.8,

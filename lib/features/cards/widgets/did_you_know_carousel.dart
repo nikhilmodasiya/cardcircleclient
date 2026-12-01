@@ -56,7 +56,7 @@ class _DidYouKnowCarouselState extends State<DidYouKnowCarousel> {
         ),
         Container(
           decoration: BoxDecoration(
-            color: AppColors.colorWhite,
+            color: AppColors.surface,
             borderRadius: BorderRadius.circular(22),
             border: Border.all(color: AppColors.borderColor),
           ),
@@ -82,7 +82,7 @@ class _DidYouKnowCarouselState extends State<DidYouKnowCarousel> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            color: AppColors.colorBlack,
+                            color: AppColors.textHeading,
                             fontSize: 18,
                             fontWeight: FontWeight.w800,
                           ),

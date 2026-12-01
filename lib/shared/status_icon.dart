@@ -20,7 +20,7 @@ class StatusIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isValid ? AppColors.colorGreen : AppColors.colorRed;
+    final color = isValid ? AppColors.success : AppColors.error;
     return Center(
       widthFactor: 1,
       child: Padding(
@@ -47,7 +47,7 @@ class StatusIcon extends StatelessWidget {
                     child: Icon(
                       isValid ? Icons.check : Icons.close,
                       size: 10,
-                      color: AppColors.colorWhite,
+                      color: AppColors.onColor,
                     ),
                   ),
                   if (label != null) ...[

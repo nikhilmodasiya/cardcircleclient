@@ -47,7 +47,7 @@ class OtpScreen extends ConsumerWidget {
                   fontSize: 30,
                   height: 1.2,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.colorBlack,
+                  color: AppColors.textHeading,
                 ),
               ),
               const SizedBox(height: 11),
@@ -86,7 +86,7 @@ class OtpScreen extends ConsumerWidget {
                         child: const Text(
                           AppStrings.resendCode,
                           style: TextStyle(
-                            color: AppColors.primaryColor,
+                            color: AppColors.textLink,
                             fontSize: 13,
                             height: 1.23,
                             fontWeight: FontWeight.w600,
@@ -122,7 +122,6 @@ class OtpScreen extends ConsumerWidget {
                 text: AppStrings.verifyAndContinue,
                 trailingIcon: Icons.arrow_forward,
                 isEnabled: auth.isOtpComplete,
-                disabledColor: AppColors.primaryDisabled,
                 showLoader: auth.isLoading,
                 action: authNotifier.verifyOtp,
               ),

@@ -196,10 +196,20 @@ class AppStrings {
   static const String checkTheList = 'Check the list. Add or remove any.';
   static const String disconnect = 'Disconnect';
   static const String yourCards = 'Your cards';
+  static const String addCards = 'Add cards';
+  static const String noCardsYet = 'No cards added yet';
+  static const String removeCard = 'Remove card';
+  static const String removeCardMessage =
+      'This card will be removed from your wallet.';
+  static const String remove = 'Remove';
   static const String foundInGmail = 'Found in Gmail';
   static const String addedByYou = 'Added by you';
-  static const String cardNetwork = 'Card network';
-  static const String cardVariant = 'Variant';
+  static const String cardNetwork = 'Network';
+  static const String cardVariant = 'variant'; // "Visa variant"
+  static const String baseVariant = 'Base variant';
+  static const String variantHelper =
+      'Printed on the front of your card. Not sure? Keep the base variant '
+      'and change it later.';
   static const String save = 'Save';
   static const String fetchYourCardsFromGmail = 'Fetch your cards from Gmail';
   static const String gmailSheetBody =

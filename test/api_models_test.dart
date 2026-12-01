@@ -21,28 +21,130 @@ const _card = {
   'source': 'gmail',
 };
 
+const _issuer = {
+  'id': 9,
+  'slug': 'hdfc-bank',
+  'name': 'HDFC Bank',
+  'logoUrl': 'https://x/hdfc-bank.svg',
+};
+
+const _searchItem = {
+  'name': 'All Miles',
+  'cardType': 'Premium Travel Credit Card',
+  'issuer': _issuer,
+  'imageUrl': 'https://x/hdfc.png',
+  'options': [
+    {
+      'id': 606,
+      'variant': null,
+      'imageUrl': 'https://x/hdfc.png',
+      'network': {
+        'slug': 'mastercard',
+        'name': 'Mastercard',
+        'label': 'Mastercard',
+        'variant': 'Standard',
+      },
+      'held': false,
+    },
+    {
+      'id': 161,
+      'variant': null,
+      'imageUrl': 'https://x/hdfc.png',
+      'network': {
+        'slug': 'visa',
+        'name': 'Visa',
+        'label': 'Visa',
+        'variant': 'Signature',
+      },
+      'held': false,
+    },
+  ],
+  'held': false,
+};
+
+const _walletItem = {
+  'card': {
+    'id': 135,
+    'name': 'Infinia-Metal',
+    'cardType': 'Super Premium Credit Card',
+    'variant': null,
+    'imageUrl': 'https://x/infinia.png',
+    'issuer': _issuer,
+    'network': {
+      'slug': 'visa',
+      'name': 'Visa',
+      'label': 'Visa',
+      'variant': 'Infinite',
+    },
+    'status': 'active',
+  },
+  'nickname': null,
+  'addedAt': '2026-11-30T14:56:53.993Z',
+};
+
 void main() {
-  test('CreditCard.fromJson / toSaveJson', () {
+  test('CreditCard.fromJson (old mock shape)', () {
     final card = CreditCard.fromJson(_card);
     expect(card.name, 'Millennia');
-    expect(card.network, CardNetwork.mastercard);
+    expect(card.bank, 'HDFC Bank');
+    expect(card.network.slug, 'mastercard');
     expect(card.variant, 'Gold');
-    expect(card.variants, ['Classic', 'Gold']);
     expect(card.source, CardSource.gmail);
     expect(card.design.pattern, CardPattern.waves);
     expect(card.design.colors.first, const Color(0xFF0B1D5C));
-    expect(card.toSaveJson(), {
-      'cardId': 'hdfc-millennia',
-      'network': 'mastercard',
-      'variant': 'Gold',
-      'source': 'gmail',
-    });
+  });
+
+  test('CreditCard.fromJson: GET /cards/search item', () {
+    final card = CreditCard.fromJson(_searchItem);
+    expect(card.id, '606'); // first option
+    expect(card.name, 'All Miles');
+    expect(card.bank, 'HDFC Bank');
+    expect(card.cardType, 'Premium Travel Credit Card');
+    expect(card.networkLabel, 'Mastercard Standard');
+    expect(card.options.map((o) => o.id), ['606', '161']);
+    expect(card.canChangeNetwork, isTrue);
+    expect(card.hasId('161'), isTrue);
+
+    final visa = card.withOption(card.options.last);
+    expect(visa.id, '161');
+    expect(visa.networkLabel, 'Visa Signature');
+    expect(visa.name, 'All Miles');
+  });
+
+  test('CreditCard.withoutHeld hides held cards and variants', () {
+    expect(
+      CreditCard.fromJson({..._searchItem, 'held': true}).withoutHeld(),
+      isNull,
+    );
+
+    final options = _searchItem['options']! as List;
+    final firstHeld = CreditCard.fromJson({
+      ..._searchItem,
+      'options': [
+        {...options.first as Map<String, dynamic>, 'held': true},
+        options.last,
+      ],
+    }).withoutHeld()!;
+    expect(firstHeld.options.map((o) => o.id), ['161']);
+    expect(firstHeld.id, '161');
+
+    expect(CreditCard.fromJson(_searchItem).withoutHeld()?.id, '606');
+  });
+
+  test('CreditCard.fromJson: GET /me/cards item', () {
+    final card = CreditCard.fromJson(_walletItem);
+    expect(card.id, '135');
+    expect(card.name, 'Infinia-Metal');
+    expect(card.bank, 'HDFC Bank');
+    expect(card.networkLabel, 'Visa Infinite');
+    expect(card.imageUrl, 'https://x/infinia.png');
+    expect(card.canChangeNetwork, isFalse);
   });
 
   test('CreditCard.fromJson survives missing fields', () {
     final card = CreditCard.fromJson({'id': 'x'});
-    expect(card.network, CardNetwork.visa);
-    expect(card.variant, 'Classic');
+    expect(card.network.isKnown, isFalse);
+    expect(card.networkLabel, '');
     expect(card.design.colors, CardDesign.fallback.colors);
   });
 

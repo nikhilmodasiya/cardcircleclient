@@ -10,7 +10,7 @@ class SearchField extends StatelessWidget {
     this.controller,
     this.focusNode,
     this.onChanged,
-    this.fillColor = AppColors.colorWhite,
+    this.fillColor = AppColors.surface,
     this.showBorder = true,
     this.height = 52,
     this.radius = 18,

@@ -47,7 +47,7 @@ class GmailConnectTile extends StatelessWidget {
                     Text(
                       AppStrings.connect,
                       style: TextStyle(
-                        color: AppColors.primaryColor,
+                        color: AppColors.textLink,
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
                       ),
@@ -122,7 +122,7 @@ class GmailScanCard extends StatelessWidget {
                 value: value,
                 minHeight: 5,
                 color: AppColors.primaryColor,
-                backgroundColor: AppColors.colorWhite.withAlpha(180),
+                backgroundColor: AppColors.surface.withAlpha(180),
               ),
             ),
           ),
@@ -133,7 +133,7 @@ class GmailScanCard extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Material(
-            color: AppColors.colorWhite,
+            color: AppColors.surface,
             borderRadius: BorderRadius.circular(16),
             child: InkWell(
               borderRadius: BorderRadius.circular(16),
@@ -200,20 +200,20 @@ class GmailFoundTile extends StatelessWidget {
             height: 40,
             alignment: Alignment.center,
             decoration: const BoxDecoration(
-              color: AppColors.colorWhite,
+              color: AppColors.surface,
               shape: BoxShape.circle,
             ),
             child: Container(
               width: 24,
               height: 24,
               decoration: const BoxDecoration(
-                color: AppColors.colorGreen,
+                color: AppColors.success,
                 shape: BoxShape.circle,
               ),
               child: const Icon(
                 Icons.check_rounded,
                 size: 16,
-                color: AppColors.colorWhite,
+                color: AppColors.onColor,
               ),
             ),
           ),
@@ -229,7 +229,7 @@ class GmailFoundTile extends StatelessWidget {
             child: const Text(
               AppStrings.disconnect,
               style: TextStyle(
-                color: AppColors.primaryColor,
+                color: AppColors.textLink,
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
               ),
@@ -257,7 +257,7 @@ class _TitleBody extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(
-            color: AppColors.colorBlack,
+            color: AppColors.textHeading,
             fontSize: 16,
             fontWeight: FontWeight.w700,
           ),

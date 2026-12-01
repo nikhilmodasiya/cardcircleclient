@@ -1,20 +1,12 @@
 import 'package:flutter/material.dart' show Color;
 
+import '../../../app/app_colors.dart' show AppColors;
 import '../../../core/utils/json_utils.dart';
 import '../../cards/models/credit_card.dart';
 
-/// Avatar colours, picked from the id so a person keeps the same colour.
-const _avatarColors = [
-  Color(0xFFF2508B), // pink
-  Color(0xFF2CC8E0), // cyan
-  Color(0xFFF7A07A), // salmon
-  Color(0xFFFBBF24), // amber
-  Color(0xFFB8E831), // lime
-  Color(0xFF93C5FD), // light blue
-];
-
+/// Avatar colour picked from the id, so a person keeps the same colour.
 Color avatarColorFor(String id) =>
-    _avatarColors[id.hashCode.abs() % _avatarColors.length];
+    AppColors.avatarPalette[id.hashCode.abs() % AppColors.avatarPalette.length];
 
 String initialsOf(String name) {
   final parts = name.trim().split(RegExp(r'\s+'));

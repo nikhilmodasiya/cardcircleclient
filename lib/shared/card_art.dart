@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../app/app_colors.dart' show AppColors;
 import '../features/cards/models/credit_card.dart';
 import 'app_network_image.dart';
 
@@ -62,7 +63,7 @@ class CardArt extends StatelessWidget {
 
   List<BoxShadow> get _shadow => [
     BoxShadow(
-      color: Colors.black.withAlpha(60),
+      color: AppColors.shadow.withAlpha(60),
       blurRadius: width * 0.12,
       offset: Offset(0, width * 0.05),
     ),
@@ -103,7 +104,7 @@ class CardArt extends StatelessWidget {
                   gradient: const LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [Color(0xFFF3DA8C), Color(0xFFC9A24A)],
+                    colors: AppColors.cardChipGradient,
                   ),
                 ),
               ),

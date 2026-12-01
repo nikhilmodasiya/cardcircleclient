@@ -18,7 +18,7 @@ class HomeSectionTitle extends StatelessWidget {
           Text(
             text,
             style: const TextStyle(
-              color: AppColors.colorBlack,
+              color: AppColors.textHeading,
               fontSize: 20,
               fontWeight: FontWeight.w800,
               letterSpacing: -0.3,

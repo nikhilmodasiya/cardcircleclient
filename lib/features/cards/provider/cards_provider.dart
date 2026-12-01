@@ -43,21 +43,54 @@ class CardsNotifier extends Notifier<CardsState> {
     state = state.copyWith(isLoading: true);
     final result = await _repo.getMyCards();
     if (!ref.mounted) return;
-    result.fold((cards) => state = CardsState(isLoaded: true, myCards: cards), (
-      error,
-    ) {
-      state = state.copyWith(isLoading: false, isLoaded: true);
-      MessageUtils().showErrorMessage(error.message);
-    });
+    result.fold(
+      (cards) =>
+          state = CardsState(isLoaded: true, myCards: List.unmodifiable(cards)),
+      (error) {
+        state = state.copyWith(isLoading: false, isLoaded: true);
+        MessageUtils().showErrorMessage(error.message);
+      },
+    );
   }
 
-  /// Save the whole list ("Done" on Add your cards). true when saved.
-  Future<bool> save(List<CreditCard> cards) async {
-    final result = await _repo.saveMyCards(cards);
+  /// "Done" on Add your cards.
+  /// [added] -> one POST /me/cards, [removedIds] -> DELETE /me/cards/{id}
+  /// each. No GET afterwards: the wallet is updated from the responses.
+  /// true when everything saved.
+  Future<bool> applyChanges({
+    List<CreditCard> added = const [],
+    Set<String> removedIds = const {},
+  }) async {
+    final results = await Future.wait([
+      _add(added),
+      for (final id in removedIds) removeCard(id),
+    ]);
+    if (!ref.mounted) return false;
+    return results.every((ok) => ok);
+  }
+
+  /// Adds cards that are not in the wallet yet (e.g. Gmail scan finished).
+  Future<bool> addCards(List<CreditCard> cards) => _add(cards);
+
+  Future<bool> _add(List<CreditCard> cards) async {
+    final walletIds = state.myCards.map((c) => c.id).toSet();
+    final toAdd = cards.where((c) => !walletIds.contains(c.id)).toList();
+    if (toAdd.isEmpty) return true;
+
+    final result = await _repo.addCards(toAdd.map((c) => c.id).toList());
     if (!ref.mounted) return false;
     return result.fold(
       (saved) {
-        state = state.copyWith(myCards: List.unmodifiable(saved));
+        final ids = state.myCards.map((c) => c.id).toSet();
+        // Keep the source ("Found in Gmail") the screen knew about.
+        final sourceOf = {for (final c in toAdd) c.id: c.source};
+        state = state.copyWith(
+          myCards: List.unmodifiable([
+            ...state.myCards,
+            for (final c in saved)
+              if (ids.add(c.id)) c.copyWith(source: sourceOf[c.id] ?? c.source),
+          ]),
+        );
         return true;
       },
       (error) {
@@ -67,10 +100,22 @@ class CardsNotifier extends Notifier<CardsState> {
     );
   }
 
-  /// Adds cards that are not in the wallet yet (Gmail scan finished later).
-  Future<bool> addCards(List<CreditCard> cards) {
-    final ids = state.myCards.map((c) => c.id).toSet();
-    return save([...state.myCards, ...cards.where((c) => !ids.contains(c.id))]);
+  /// DELETE /me/cards/{id} and drop it from the wallet. true when removed.
+  Future<bool> removeCard(String id) async {
+    final result = await _repo.removeCard(id);
+    if (!ref.mounted) return false;
+    return result.fold(
+      (_) {
+        state = state.copyWith(
+          myCards: List.unmodifiable(state.myCards.where((c) => c.id != id)),
+        );
+        return true;
+      },
+      (error) {
+        MessageUtils().showErrorMessage(error.message);
+        return false;
+      },
+    );
   }
 }
 

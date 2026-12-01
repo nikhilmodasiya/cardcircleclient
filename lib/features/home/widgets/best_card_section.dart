@@ -29,7 +29,7 @@ class BestCardSection extends ConsumerWidget {
         const HomeSectionTitle(AppStrings.bestCardForTheBill),
         Container(
           decoration: BoxDecoration(
-            color: AppColors.colorWhite,
+            color: AppColors.surface,
             borderRadius: BorderRadius.circular(24),
             border: Border.all(color: AppColors.borderColor),
           ),
@@ -46,7 +46,7 @@ class BestCardSection extends ConsumerWidget {
                         hint: AppStrings.whereIsTheBill,
                         focusNode: searchFocus,
                         onChanged: notifier.search,
-                        fillColor: AppColors.searchFill,
+                        fillColor: AppColors.surfaceMuted,
                         showBorder: false,
                         height: 50,
                         radius: 16,
@@ -55,7 +55,7 @@ class BestCardSection extends ConsumerWidget {
                     ),
                     const SizedBox(width: 8),
                     Material(
-                      color: AppColors.primaryColor,
+                      color: AppColors.buttonPrimary,
                       borderRadius: BorderRadius.circular(16),
                       child: InkWell(
                         borderRadius: BorderRadius.circular(16),
@@ -68,7 +68,7 @@ class BestCardSection extends ConsumerWidget {
                           child: Icon(
                             Icons.qr_code_scanner_rounded,
                             size: 22,
-                            color: AppColors.colorWhite,
+                            color: AppColors.onColor,
                           ),
                         ),
                       ),
@@ -146,7 +146,7 @@ class _StoreRow extends StatelessWidget {
                 Text(
                   store.name,
                   style: const TextStyle(
-                    color: AppColors.colorBlack,
+                    color: AppColors.textHeading,
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                   ),
@@ -170,7 +170,7 @@ class _StoreRow extends StatelessWidget {
                 Text(
                   '${_percent(match.rate)}% ${AppStrings.back}',
                   style: const TextStyle(
-                    color: AppColors.cashbackGreen,
+                    color: AppColors.reward,
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
                   ),
@@ -216,7 +216,7 @@ class _StoreLogo extends StatelessWidget {
       child: Text(
         store.logoText,
         style: const TextStyle(
-          color: AppColors.colorWhite,
+          color: AppColors.onColor,
           fontSize: 17,
           fontWeight: FontWeight.w800,
         ),

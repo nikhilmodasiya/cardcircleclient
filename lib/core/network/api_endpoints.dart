@@ -11,11 +11,14 @@ class ApiEndpoints {
   static const String usernameAvailable = '/users/username-available';
   static const String config = '/config';
 
+  // Cards
+  static const String myCards = '/me/cards'; // GET list, POST add
+  static String myCard(String id) => '/me/cards/$id'; // DELETE remove
+  static const String cardSearch = '/cards/search'; // GET ?q=&limit=
+
   // TODO: confirm the paths below with the backend when the APIs are ready.
 
-  // Cards
-  static const String myCards = '/cards/me'; // GET list, PUT save list
-  static const String cardCatalog = '/cards/catalog'; // GET ?q=
+  // Gmail import
   static const String gmailConnect = '/cards/gmail/connect'; // POST
   static const String gmailImport = '/cards/gmail/import'; // GET progress
   static const String gmailNotify = '/cards/gmail/notify'; // POST

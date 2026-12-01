@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../app/app_colors.dart' show AppColors;
+import '../../../app/app_colors.dart' show AppColors, BrandColors;
 import '../../../app/app_strings.dart' show AppStrings;
 
 /// Blue "Sync contacts · Sync →" tile.
@@ -30,7 +30,7 @@ class SyncContactsTile extends StatelessWidget {
                 width: 40,
                 height: 40,
                 decoration: const BoxDecoration(
-                  color: AppColors.colorWhite,
+                  color: AppColors.surface,
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
@@ -58,7 +58,7 @@ class SyncContactsTile extends StatelessWidget {
                     Text(
                       AppStrings.sync,
                       style: TextStyle(
-                        color: AppColors.primaryColor,
+                        color: AppColors.textLink,
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
                       ),
@@ -88,7 +88,7 @@ class InviteLinkTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.colorWhite,
+      color: AppColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
         side: const BorderSide(color: AppColors.borderColor),
@@ -104,13 +104,13 @@ class InviteLinkTile extends StatelessWidget {
                 width: 22,
                 height: 22,
                 decoration: const BoxDecoration(
-                  color: Color(0xFF25D366),
+                  color: BrandColors.whatsApp,
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
                   Icons.chat_bubble_rounded,
                   size: 12,
-                  color: AppColors.colorWhite,
+                  color: AppColors.onColor,
                 ),
               ),
               const SizedBox(width: 14),
@@ -142,7 +142,7 @@ class _TitleBody extends StatelessWidget {
         Text(
           title,
           style: const TextStyle(
-            color: AppColors.colorBlack,
+            color: AppColors.textHeading,
             fontSize: 15,
             fontWeight: FontWeight.w700,
           ),

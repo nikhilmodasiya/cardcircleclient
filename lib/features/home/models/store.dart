@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart' show Color;
 
+import '../../../app/app_colors.dart' show AppColors;
 import '../../../core/utils/json_utils.dart';
 import '../../cards/models/credit_card.dart';
 
@@ -24,8 +25,6 @@ class Store {
   final Color color; // logo tile
   final String? logoUrl;
 
-  static const _fallbackColor = Color(0xFF1D2430);
-
   factory Store.fromJson(Map<String, dynamic> json) {
     final name = json['name']?.toString() ?? '';
     return Store(
@@ -35,7 +34,7 @@ class Store {
       logoText:
           JsonUtils.toStr(json['logoText']) ??
           (name.isEmpty ? '?' : name[0].toUpperCase()),
-      color: JsonUtils.toColor(json['color'], _fallbackColor),
+      color: JsonUtils.toColor(json['color'], AppColors.storeFallback),
       logoUrl: JsonUtils.toStr(json['logoUrl']),
     );
   }

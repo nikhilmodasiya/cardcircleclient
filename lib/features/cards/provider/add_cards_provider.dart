@@ -39,7 +39,8 @@ class AddCardsState {
   bool get hasQuery => query.trim().isNotEmpty;
   int get gmailCount => cards.where((c) => c.source == CardSource.gmail).length;
 
-  bool isAdded(String id) => cards.any((c) => c.id == id);
+  /// True when [card] (or another network of it) is in the list.
+  bool isAdded(CreditCard card) => cards.any((c) => card.hasId(c.id));
 
   AddCardsState copyWith({
     GmailStatus? gmail,
@@ -70,6 +71,13 @@ class AddCardsNotifier extends Notifier<AddCardsState> {
   final _removedGmailIds = <String>{}; // removed by the user while scanning
   bool _scannedHere = false; // saw this import running on this screen
 
+  /// Wallet cards the user tapped ✕ on. Only these are DELETEd on "Done";
+  /// a card is never deleted just because it is missing from this screen.
+  final _removedWalletIds = <String>{};
+
+  Set<String> get _walletIds =>
+      ref.read(cardsProvider).myCards.map((c) => c.id).toSet();
+
   CardsRepo get _repo => ref.read(cardsRepoProvider);
   MessageUtils get _messages => MessageUtils();
 
@@ -81,6 +89,17 @@ class AddCardsNotifier extends Notifier<AddCardsState> {
     });
     // Pick up an import that is still running (user left with "notify me").
     Future.microtask(_refreshImport);
+    // Keeps the wallet alive while this screen is open, and shows wallet
+    // cards that finish loading after the screen opened.
+    ref.listen(cardsProvider.select((s) => s.myCards), (_, wallet) {
+      final ids = state.cards.map((c) => c.id).toSet();
+      final late = wallet.where(
+        (c) => !ids.contains(c.id) && !_removedWalletIds.contains(c.id),
+      );
+      if (late.isNotEmpty) {
+        state = state.copyWith(cards: [...late, ...state.cards]);
+      }
+    });
     // Start from what is already in the wallet ("tap to change").
     return AddCardsState(cards: ref.read(cardsProvider).myCards);
   }
@@ -192,7 +211,7 @@ class AddCardsNotifier extends Notifier<AddCardsState> {
       return;
     }
     state = state.copyWith(query: query, isSearching: true);
-    _searchDebounce = Timer(AppConstants.searchDebounce, () async {
+    _searchDebounce = Timer(AppConstants.cardSearchDebounce, () async {
       final result = await _repo.searchCatalog(query.trim());
       // Ignore old answers when the user kept typing.
       if (!ref.mounted || state.query != query) return;
@@ -208,9 +227,12 @@ class AddCardsNotifier extends Notifier<AddCardsState> {
 
   // ---------------- List ----------------
 
+  /// Adds the first network of a search result; the user can switch it
+  /// with the network chip (see [changeOption]).
   void addCard(CreditCard card) {
-    if (state.isAdded(card.id)) return;
+    if (state.isAdded(card)) return;
     _removedGmailIds.remove(card.id);
+    _removedWalletIds.remove(card.id);
     state = state.copyWith(
       cards: [
         ...state.cards,
@@ -222,25 +244,42 @@ class AddCardsNotifier extends Notifier<AddCardsState> {
   void removeCard(String id) {
     final card = state.cards.where((c) => c.id == id).firstOrNull;
     if (card?.source == CardSource.gmail) _removedGmailIds.add(id);
+    if (_walletIds.contains(id)) _removedWalletIds.add(id);
     state = state.copyWith(
       cards: state.cards.where((c) => c.id != id).toList(),
     );
   }
 
-  void updateCard(String id, {CardNetwork? network, String? variant}) {
+  /// Switch a card to another network / tier (a different card id).
+  void changeOption(String id, CardOption option) {
+    if (id == option.id) return;
+    _removedGmailIds.remove(option.id);
+    _removedWalletIds.remove(option.id);
+    if (_walletIds.contains(id)) _removedWalletIds.add(id);
     state = state.copyWith(
       cards: [
         for (final c in state.cards)
-          c.id == id ? c.copyWith(network: network, variant: variant) : c,
+          if (c.id == id)
+            c.withOption(option)
+          else if (c.id != option.id) // already in the list -> merge
+            c,
       ],
     );
   }
 
-  /// "Done": save the list to the wallet. true when saved.
+  /// "Done": POST the new cards, DELETE the ones the user removed.
+  /// true when saved.
   Future<bool> save() async {
     if (state.isSaving) return false;
+    final walletIds = _walletIds;
+    final added = state.cards.where((c) => !walletIds.contains(c.id)).toList();
+    final removed = _removedWalletIds.intersection(walletIds);
+    if (added.isEmpty && removed.isEmpty) return true;
+
     state = state.copyWith(isSaving: true);
-    final ok = await ref.read(cardsProvider.notifier).save(state.cards);
+    final ok = await ref
+        .read(cardsProvider.notifier)
+        .applyChanges(added: added, removedIds: removed);
     if (ref.mounted) state = state.copyWith(isSaving: false);
     return ok;
   }

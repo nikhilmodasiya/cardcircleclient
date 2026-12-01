@@ -1,24 +1,7 @@
 import 'package:flutter/material.dart' show Color;
 
+import '../../../app/app_colors.dart' show AppColors;
 import '../../../core/utils/json_utils.dart';
-
-/// Card networks the user can pick in the "VISA Classic" chip.
-enum CardNetwork {
-  visa('visa', 'VISA'),
-  mastercard('mastercard', 'Mastercard'),
-  rupay('rupay', 'RuPay'),
-  amex('amex', 'Amex'),
-  diners('diners', 'Diners');
-
-  const CardNetwork(this.key, this.label);
-  final String key; // API value
-  final String label; // shown in the chip
-
-  static CardNetwork fromKey(Object? key) => values.firstWhere(
-    (n) => n.key == '$key'.toLowerCase(),
-    orElse: () => CardNetwork.visa,
-  );
-}
 
 /// Extra drawing on top of the card colour (see CardArt).
 enum CardPattern {
@@ -43,16 +26,14 @@ class CardDesign {
   const CardDesign({
     required this.colors,
     this.pattern = CardPattern.plain,
-    this.accent = const Color(0x33FFFFFF),
+    this.accent = AppColors.cardPatternAccent,
   });
 
   final List<Color> colors;
   final CardPattern pattern;
   final Color accent; // pattern colour
 
-  static const fallback = CardDesign(
-    colors: [Color(0xFF1D2430), Color(0xFF3A4352)],
-  );
+  static const fallback = CardDesign(colors: AppColors.cardFallbackGradient);
 
   factory CardDesign.fromJson(Map<String, dynamic>? json) {
     if (json == null) return fallback;
@@ -82,77 +63,219 @@ enum CardSource {
       '$key'.toLowerCase() == 'gmail' ? CardSource.gmail : CardSource.manual;
 }
 
+/// Card network + its tier, e.g. "Visa Signature".
+///
+/// API: { "slug": "visa", "name": "Visa", "label": "Visa",
+///        "variant": "Signature", "logoUrl": "https://..." }
+class CardNetwork {
+  const CardNetwork({
+    this.slug = '',
+    this.label = '',
+    this.variant,
+    this.logoUrl,
+  });
+
+  final String slug; // "visa"
+  final String label; // "Visa"
+  final String? variant; // "Signature"
+  final String? logoUrl;
+
+  static const none = CardNetwork();
+
+  bool get isKnown => label.isNotEmpty;
+
+  /// "Visa Signature"
+  String get display => [label, ?variant].join(' ').trim();
+
+  /// Accepts the API object, or a plain "visa" string (older mock shape).
+  factory CardNetwork.fromJson(Object? json) {
+    if (json is Map) {
+      final m = json.cast<String, dynamic>();
+      return CardNetwork(
+        slug: JsonUtils.toStr(m['slug']) ?? '',
+        label: JsonUtils.toStr(m['label']) ?? JsonUtils.toStr(m['name']) ?? '',
+        variant: JsonUtils.toStr(m['variant']),
+        logoUrl: JsonUtils.toStr(m['logoUrl']),
+      );
+    }
+    final s = JsonUtils.toStr(json);
+    return s == null ? none : CardNetwork(slug: s.toLowerCase(), label: s);
+  }
+}
+
+/// One way a card is issued (network + tier). Its [id] is the id the API
+/// adds / removes (POST /me/cards, DELETE /me/cards/{id}).
+///
+/// API: { "id": 606, "variant": null, "imageUrl": "...",
+///        "imageIsCardSpecific": false, "network": CardNetwork, "held": false }
+class CardOption {
+  const CardOption({
+    required this.id,
+    this.network = CardNetwork.none,
+    this.imageUrl,
+    this.imageIsCardSpecific = false,
+    this.held = false,
+  });
+
+  final String id;
+  final CardNetwork network;
+  final String? imageUrl;
+  final bool imageIsCardSpecific; // false = generic bank artwork
+  final bool held; // already in the user's wallet (server side)
+
+  factory CardOption.fromJson(Map<String, dynamic> json) => CardOption(
+    id: json['id']?.toString() ?? '',
+    network: CardNetwork.fromJson(json['network']),
+    imageUrl: JsonUtils.toStr(json['imageUrl']),
+    imageIsCardSpecific: json['imageIsCardSpecific'] == true,
+    held: json['held'] == true,
+  );
+}
+
 /// A credit card product (name + bank). Never the card number.
 ///
-/// API (catalog item or one of the user's cards):
-/// { "id": "hdfc-millennia", "name": "Millennia", "bank": "HDFC Bank",
-///   "imageUrl": null, "design": {...}, "network": "visa",
-///   "variant": "Classic", "variants": ["Classic", "Gold"], "source": "gmail" }
+/// Parses both API shapes:
+/// - search result (GET /cards/search):
+///   { "name", "cardType", "issuer": {...}, "imageUrl", "held",
+///     "options": [CardOption] }
+///   -> [id] / [network] / [imageUrl] come from the first option; the user
+///      can switch to another option in the network sheet.
+/// - wallet item (GET / POST /me/cards):
+///   { "card": { "id", "name", "cardType", "variant", "imageUrl",
+///               "issuer": {...}, "network": {...}, "status" },
+///     "nickname", "addedAt" }
 class CreditCard {
   const CreditCard({
     required this.id,
     required this.name,
     required this.bank,
-    required this.design,
+    this.design = CardDesign.fallback,
     this.imageUrl,
-    this.network = CardNetwork.visa,
-    this.variant = 'Classic',
-    this.variants = defaultVariants,
+    this.imageIsCardSpecific = false,
+    this.bankLogoUrl,
+    this.cardType,
+    this.network = CardNetwork.none,
+    this.variant,
+    this.options = const [],
+    this.held = false,
     this.source = CardSource.manual,
   });
 
-  static const defaultVariants = ['Classic', 'Gold', 'Platinum', 'Signature'];
-
-  final String id; // catalog id
-  final String name; // "Millennia"
+  final String id; // option id (what the API adds / removes)
+  final String name; // "Infinia-Metal"
   final String bank; // "HDFC Bank"
-  final CardDesign design; // used when imageUrl is null
+  final CardDesign design; // used when imageUrl is null / fails
   final String? imageUrl; // card artwork from the server
+  /// false = [imageUrl] is a generic bank card (no card name on it).
+  final bool imageIsCardSpecific;
+  final String? bankLogoUrl;
+  final String? cardType; // "Super Premium Credit Card"
   final CardNetwork network;
-  final String variant; // "Classic"
-  final List<String> variants; // options for the variant picker
+  final String? variant; // card level variant (usually null)
+  final List<CardOption> options; // only on search results
+  final bool held; // search result: already in the user's wallet
   final CardSource source;
 
+  /// More than one network / tier to pick from.
+  bool get canChangeNetwork => options.length > 1;
+
+  /// "Visa Signature" (+ card variant when the API sends one).
+  String get networkLabel =>
+      [if (network.isKnown) network.display, ?variant].join(' ');
+
+  /// True when [cardId] is this card or one of its options.
+  bool hasId(String cardId) =>
+      id == cardId || options.any((o) => o.id == cardId);
+
   factory CreditCard.fromJson(Map<String, dynamic> json) {
-    final variants = ((json['variants'] as List?) ?? const [])
-        .map((v) => '$v')
+    // /me/cards wraps the card: { "card": {...}, "nickname", "addedAt" }
+    final wrapped = json['card'];
+    if (wrapped is Map) {
+      return CreditCard.fromJson(wrapped.cast<String, dynamic>());
+    }
+    final issuer = (json['issuer'] as Map?)?.cast<String, dynamic>() ?? {};
+    final options = ((json['options'] as List?) ?? const [])
+        .whereType<Map>()
+        .map((o) => CardOption.fromJson(o.cast<String, dynamic>()))
+        .where((o) => o.id.isNotEmpty)
         .toList();
+    final first = options.firstOrNull;
     return CreditCard(
-      id: json['id']?.toString() ?? '',
+      id: first?.id ?? json['id']?.toString() ?? '',
       name: json['name']?.toString() ?? '',
-      bank: json['bank']?.toString() ?? '',
-      imageUrl: JsonUtils.toStr(json['imageUrl']),
+      bank: JsonUtils.toStr(issuer['name']) ?? json['bank']?.toString() ?? '',
+      bankLogoUrl: JsonUtils.toStr(issuer['logoUrl']),
+      cardType: JsonUtils.toStr(json['cardType']),
+      imageUrl: first?.imageUrl ?? JsonUtils.toStr(json['imageUrl']),
+      imageIsCardSpecific:
+          first?.imageIsCardSpecific ?? json['imageIsCardSpecific'] == true,
       design: CardDesign.fromJson(
         (json['design'] as Map?)?.cast<String, dynamic>(),
       ),
-      network: CardNetwork.fromKey(json['network']),
-      variant: JsonUtils.toStr(json['variant']) ?? 'Classic',
-      variants: variants.isEmpty ? defaultVariants : variants,
+      network: first?.network ?? CardNetwork.fromJson(json['network']),
+      variant: JsonUtils.toStr(json['variant']),
+      options: options,
+      held: json['held'] == true,
       source: CardSource.fromKey(json['source']),
     );
   }
 
-  /// Body item for "save my cards" (PUT /cards/me).
-  Map<String, dynamic> toSaveJson() => {
-    'cardId': id,
-    'network': network.key,
-    'variant': variant,
-    'source': source.name,
-  };
+  /// Search result without the networks / variants the user already holds
+  /// ("held": true). null when there is nothing left to add.
+  CreditCard? withoutHeld() {
+    if (held) return null;
+    if (options.isEmpty) return this;
+    final free = options.where((o) => !o.held).toList();
+    if (free.isEmpty) return null;
+    if (free.length == options.length) return this;
+    return CreditCard(
+      id: id,
+      name: name,
+      bank: bank,
+      design: design,
+      imageUrl: imageUrl,
+      imageIsCardSpecific: imageIsCardSpecific,
+      bankLogoUrl: bankLogoUrl,
+      cardType: cardType,
+      network: network,
+      variant: variant,
+      options: free,
+      source: source,
+    ).withOption(free.first);
+  }
 
-  CreditCard copyWith({
-    CardNetwork? network,
-    String? variant,
-    CardSource? source,
-  }) => CreditCard(
+  /// Same card on another network / tier (picked in the network sheet).
+  CreditCard withOption(CardOption option) => CreditCard(
+    id: option.id,
+    name: name,
+    bank: bank,
+    design: design,
+    imageUrl: option.imageUrl ?? imageUrl,
+    imageIsCardSpecific: option.imageUrl != null
+        ? option.imageIsCardSpecific
+        : imageIsCardSpecific,
+    bankLogoUrl: bankLogoUrl,
+    cardType: cardType,
+    network: option.network,
+    variant: variant,
+    options: options,
+    held: held,
+    source: source,
+  );
+
+  CreditCard copyWith({CardSource? source}) => CreditCard(
     id: id,
     name: name,
     bank: bank,
     design: design,
     imageUrl: imageUrl,
-    network: network ?? this.network,
-    variant: variant ?? this.variant,
-    variants: variants,
+    imageIsCardSpecific: imageIsCardSpecific,
+    bankLogoUrl: bankLogoUrl,
+    cardType: cardType,
+    network: network,
+    variant: variant,
+    options: options,
+    held: held,
     source: source ?? this.source,
   );
 

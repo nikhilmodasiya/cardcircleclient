@@ -45,10 +45,10 @@ class _ConfirmDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = isDestructive ? AppColors.colorRed : AppColors.primaryColor;
+    final accent = isDestructive ? AppColors.error : AppColors.primaryColor;
     return Dialog(
-      backgroundColor: AppColors.colorWhite,
-      surfaceTintColor: AppColors.colorTransparent,
+      backgroundColor: AppColors.surface,
+      surfaceTintColor: AppColors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 28),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
       child: Padding(
@@ -72,7 +72,7 @@ class _ConfirmDialog extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w800,
-                color: AppColors.colorBlack,
+                color: AppColors.textHeading,
               ),
             ),
             const SizedBox(height: 8),
@@ -91,7 +91,7 @@ class _ConfirmDialog extends StatelessWidget {
                 Expanded(
                   child: _DialogButton(
                     label: AppStrings.cancel,
-                    color: AppColors.colorWhite,
+                    color: AppColors.surface,
                     textColor: AppColors.textPrimary,
                     border: AppColors.borderColor,
                     onTap: () => Navigator.pop(context, false),
@@ -102,7 +102,7 @@ class _ConfirmDialog extends StatelessWidget {
                   child: _DialogButton(
                     label: confirmLabel,
                     color: accent,
-                    textColor: AppColors.colorWhite,
+                    textColor: AppColors.buttonPrimaryText,
                     onTap: () => Navigator.pop(context, true),
                   ),
                 ),

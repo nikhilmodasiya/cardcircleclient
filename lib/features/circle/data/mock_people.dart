@@ -1,16 +1,15 @@
-import 'package:flutter/material.dart' show Color;
-
+import '../../../app/app_colors.dart' show AppPalette;
 import '../../cards/data/card_catalog.dart';
 import '../models/circle_person.dart';
 
 /// Mock data for [MockCircleRepo] / [ContactsService] until the
 /// contacts, users search and circle APIs exist.
 class MockPeople {
-  static const _pink = Color(0xFFF2508B);
-  static const _cyan = Color(0xFF2CC8E0);
-  static const _salmon = Color(0xFFF7A07A);
-  static const _amber = Color(0xFFFBBF24);
-  static const _lime = Color(0xFFB8E831);
+  static const _pink = AppPalette.pink;
+  static const _cyan = AppPalette.cyan;
+  static const _salmon = AppPalette.salmon;
+  static const _amber = AppPalette.amber;
+  static const _lime = AppPalette.lime;
 
   /// What the phone's address book "returns".
   static const phoneContacts = [
@@ -115,7 +114,7 @@ class MockPeople {
     CircleFriend(
       id: 'f4',
       name: 'Nikhil Shetty',
-      color: Color(0xFF93C5FD),
+      color: AppPalette.sky,
       cards: [CardCatalog.infinia, CardCatalog.amazonPay],
     ),
     CircleFriend(

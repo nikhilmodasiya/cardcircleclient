@@ -109,7 +109,7 @@ class ProfileScreen extends ConsumerWidget {
     final photoNotifier = ref.read(profilePhotoProvider.notifier);
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: AppColors.colorTransparent, // sheet draws its own card
+      backgroundColor: AppColors.transparent, // sheet draws its own card
       builder: (sheetContext) => _PhotoOptionsSheet(
         hasPhoto: ref.read(authProvider).user?.photoUrl != null,
         onChange: () {
@@ -170,7 +170,7 @@ class _Header extends StatelessWidget {
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w700,
-              color: AppColors.colorBlack,
+              color: AppColors.textHeading,
             ),
           ),
         ),
@@ -190,7 +190,7 @@ class _CircleIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.colorWhite,
+      color: AppColors.surface,
       shape: const CircleBorder(side: BorderSide(color: AppColors.borderColor)),
       child: InkWell(
         customBorder: const CircleBorder(),
@@ -226,11 +226,11 @@ class _UserHeader extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(3), // white ring
           decoration: BoxDecoration(
-            color: AppColors.colorWhite,
+            color: AppColors.surface,
             shape: BoxShape.circle,
             boxShadow: [
               BoxShadow(
-                color: AppColors.colorBlack.withAlpha(20),
+                color: AppColors.shadow.withAlpha(20),
                 blurRadius: 12,
                 offset: const Offset(0, 4),
               ),
@@ -260,7 +260,7 @@ class _UserHeader extends StatelessWidget {
                   fontSize: 24,
                   height: 1.2,
                   fontWeight: FontWeight.w800,
-                  color: AppColors.colorBlack,
+                  color: AppColors.textHeading,
                 ),
               ),
               if (username != null && username.isNotEmpty) ...[
@@ -280,7 +280,7 @@ class _UserHeader extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         Material(
-          color: AppColors.colorWhite,
+          color: AppColors.surface,
           shape: const StadiumBorder(
             side: BorderSide(color: AppColors.borderColor),
           ),
@@ -324,7 +324,7 @@ class _Card extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.colorWhite,
+      color: AppColors.surface,
       clipBehavior: Clip.antiAlias, // ripples stay inside the corners
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(22),
@@ -429,7 +429,7 @@ class _Stat extends StatelessWidget {
                 fontSize: 22,
                 height: 1.2,
                 fontWeight: FontWeight.w800,
-                color: AppColors.colorBlack,
+                color: AppColors.textHeading,
               ),
             ),
             const SizedBox(height: 4),
@@ -492,9 +492,7 @@ class _MenuCard extends StatelessWidget {
   }
 
   Widget _row(_MenuItem item) {
-    final color = item.isDestructive
-        ? AppColors.colorRed
-        : AppColors.textPrimary;
+    final color = item.isDestructive ? AppColors.error : AppColors.textPrimary;
     return InkWell(
       onTap: item.onTap,
       child: Padding(
@@ -562,7 +560,7 @@ class _PhotoOptionsSheet extends StatelessWidget {
             Container(
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
               decoration: BoxDecoration(
-                color: AppColors.colorWhite,
+                color: AppColors.surface,
                 borderRadius: BorderRadius.circular(28),
               ),
               child: Column(
@@ -585,7 +583,7 @@ class _PhotoOptionsSheet extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
-                      color: AppColors.colorBlack,
+                      color: AppColors.textHeading,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -614,7 +612,7 @@ class _PhotoOptionsSheet extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             Material(
-              color: AppColors.colorWhite,
+              color: AppColors.surface,
               shape: const StadiumBorder(),
               clipBehavior: Clip.antiAlias,
               child: InkWell(
@@ -659,7 +657,7 @@ class _SheetOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = isDestructive ? AppColors.colorRed : AppColors.primaryColor;
+    final accent = isDestructive ? AppColors.error : AppColors.primaryColor;
     return Material(
       color: AppColors.backgroundColor,
       clipBehavior: Clip.antiAlias,
@@ -690,7 +688,7 @@ class _SheetOption extends StatelessWidget {
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                         color: isDestructive
-                            ? AppColors.colorRed
+                            ? AppColors.error
                             : AppColors.textPrimary,
                       ),
                     ),

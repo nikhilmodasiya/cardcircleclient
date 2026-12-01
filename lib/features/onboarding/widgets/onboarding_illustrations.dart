@@ -2,14 +2,14 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../../app/app_colors.dart' show AppColors;
+import '../../../app/app_colors.dart' show AppColors, IllustrationColors;
 
 /// Onboarding artwork drawn with widgets (no image assets).
 /// Each illustration has a fixed size; the screen scales it down to fit.
 
-const _navy = Color(0xFF16205A);
-const _navyDark = Color(0xFF0B1035);
-const _ring = Color(0xFFE7E7E2);
+const _navy = IllustrationColors.navy;
+const _navyDark = IllustrationColors.navyDark;
+const _ring = IllustrationColors.ring;
 
 double _deg(double d) => d * math.pi / 180;
 
@@ -39,7 +39,7 @@ class YourCardsIllustration extends StatelessWidget {
               child: _CardShape(
                 width: 240,
                 height: 150,
-                color: AppColors.colorWhite.withAlpha(150),
+                color: AppColors.surface.withAlpha(150),
                 shadow: false,
               ),
             ),
@@ -54,8 +54,8 @@ class YourCardsIllustration extends StatelessWidget {
             top: 22,
             child: _Badge(
               text: '+₹12,400',
-              textColor: AppColors.colorGreen,
-              background: AppColors.colorWhite,
+              textColor: AppColors.success,
+              background: AppColors.surface,
             ),
           ),
         ],
@@ -88,7 +88,7 @@ class _BigCard extends StatelessWidget {
               height: 160,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppColors.colorWhite.withAlpha(18),
+                color: AppColors.onColor.withAlpha(18), // glow on the card
               ),
             ),
           ),
@@ -99,7 +99,7 @@ class _BigCard extends StatelessWidget {
             child: Text(
               '••••  4471',
               style: TextStyle(
-                color: AppColors.colorWhite.withAlpha(190),
+                color: AppColors.onColor.withAlpha(190),
                 fontSize: 12,
                 letterSpacing: 1.2,
                 fontWeight: FontWeight.w500,
@@ -112,7 +112,7 @@ class _BigCard extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
-                color: AppColors.colorWhite,
+                color: AppColors.surface,
                 borderRadius: BorderRadius.circular(6),
               ),
               child: const Text(
@@ -155,13 +155,13 @@ class YourCircleIllustration extends StatelessWidget {
             right: 24,
             top: 52,
             angle: 12,
-            color: const Color(0xFF0F7B5B),
+            color: IllustrationColors.cardEmerald,
           ),
           _floatingCard(
             left: 120,
             bottom: 14,
             angle: -4,
-            color: const Color(0xFF7A2E8E),
+            color: IllustrationColors.cardPurple,
           ),
           // You.
           Container(
@@ -170,7 +170,7 @@ class YourCircleIllustration extends StatelessWidget {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: AppColors.primaryColor,
-              border: Border.all(color: AppColors.colorWhite, width: 4),
+              border: Border.all(color: AppColors.surface, width: 4),
               boxShadow: [
                 BoxShadow(
                   color: AppColors.primaryColor.withAlpha(80),
@@ -179,34 +179,30 @@ class YourCircleIllustration extends StatelessWidget {
                 ),
               ],
             ),
-            child: const Icon(
-              Icons.person,
-              color: AppColors.colorWhite,
-              size: 44,
-            ),
+            child: const Icon(Icons.person, color: AppColors.onColor, size: 44),
           ),
           const Positioned(
             left: 20,
             top: 18,
-            child: _Avatar(color: Color(0xFFE5397A)),
+            child: _Avatar(color: IllustrationColors.personPink),
           ),
           const Positioned(
             right: 18,
             top: 30,
-            child: _Avatar(color: Color(0xFF20B8D8)),
+            child: _Avatar(color: IllustrationColors.personCyan),
           ),
           const Positioned(
             left: 100,
             bottom: 6,
-            child: _Avatar(color: Color(0xFFF5A524)),
+            child: _Avatar(color: IllustrationColors.personAmber),
           ),
           const Positioned(
             right: 34,
             bottom: 52,
             child: _Badge(
               text: '3 friends · 7 cards',
-              textColor: AppColors.colorWhite,
-              background: AppColors.colorGreen,
+              textColor: AppColors.onColor,
+              background: AppColors.success,
             ),
           ),
         ],
@@ -236,7 +232,7 @@ class YourCircleIllustration extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [color, Color.lerp(color, Colors.black, 0.35)!],
+            colors: [color, Color.lerp(color, AppColors.shadow, 0.35)!],
           ),
           child: const Padding(
             padding: EdgeInsets.only(left: 10, top: 18),
@@ -304,7 +300,7 @@ class TheBillIllustration extends StatelessWidget {
                     gradient: const LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
-                      colors: [Color(0xFF1F2A2A), Color(0xFF070B0B)],
+                      colors: IllustrationColors.cardBlack,
                     ),
                     child: Stack(
                       children: [
@@ -317,7 +313,7 @@ class TheBillIllustration extends StatelessWidget {
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               border: Border.all(
-                                color: const Color(0xFFB4E33D),
+                                color: IllustrationColors.accentLime,
                                 width: 1.5,
                               ),
                             ),
@@ -341,29 +337,29 @@ class TheBillIllustration extends StatelessWidget {
             child: _Badge(
               text: '+₹640 back',
               icon: Icons.auto_awesome,
-              textColor: AppColors.colorWhite,
-              background: AppColors.colorGreen,
+              textColor: AppColors.onColor,
+              background: AppColors.success,
             ),
           ),
           const Positioned(
             left: 14,
             top: 26,
-            child: _Avatar(color: Color(0xFFE5397A)),
+            child: _Avatar(color: IllustrationColors.personPink),
           ),
           const Positioned(
             right: 14,
             top: 26,
-            child: _Avatar(color: Color(0xFF20B8D8)),
+            child: _Avatar(color: IllustrationColors.personCyan),
           ),
           const Positioned(
             left: 14,
             bottom: 28,
-            child: _Avatar(color: Color(0xFFF5A524)),
+            child: _Avatar(color: IllustrationColors.personAmber),
           ),
           const Positioned(
             right: 14,
             bottom: 28,
-            child: _Avatar(color: Color(0xFFA6D93A)),
+            child: _Avatar(color: IllustrationColors.personLime),
           ),
         ],
       ),
@@ -391,11 +387,11 @@ class TheBillIllustration extends StatelessWidget {
             height: 40,
             radius: 6,
             gradient: const LinearGradient(
-              colors: [Color(0xFFB9B9B5), Color(0xFF9C9C98)],
+              colors: IllustrationColors.cardSilver,
             ),
             child: const Padding(
               padding: EdgeInsets.only(left: 8, top: 12),
-              child: _Chip(scale: 0.4, color: Color(0xFFE9E7DF)),
+              child: _Chip(scale: 0.4, color: IllustrationColors.chipSilver),
             ),
           ),
         ),
@@ -415,11 +411,11 @@ class _Receipt extends StatelessWidget {
       width: 64,
       padding: const EdgeInsets.fromLTRB(6, 6, 6, 6),
       decoration: BoxDecoration(
-        color: AppColors.colorWhite,
+        color: AppColors.surface,
         borderRadius: const BorderRadius.vertical(bottom: Radius.circular(4)),
         boxShadow: [
           BoxShadow(
-            color: AppColors.colorBlack.withAlpha(20),
+            color: AppColors.shadow.withAlpha(20),
             blurRadius: 6,
             offset: const Offset(0, 2),
           ),
@@ -473,7 +469,7 @@ class _Rings extends StatelessWidget {
       child: Container(
         decoration: const BoxDecoration(
           shape: BoxShape.circle,
-          color: AppColors.colorWhite,
+          color: AppColors.surface,
         ),
       ),
     );
@@ -515,7 +511,7 @@ class _CardShape extends StatelessWidget {
         boxShadow: shadow
             ? [
                 BoxShadow(
-                  color: AppColors.colorBlack.withAlpha(40),
+                  color: AppColors.shadow.withAlpha(40),
                   blurRadius: 18,
                   offset: const Offset(0, 8),
                 ),
@@ -545,7 +541,7 @@ class _Chip extends StatelessWidget {
             ? const LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Color(0xFFF3D98B), Color(0xFFC9A44A)],
+                colors: AppColors.cardChipGradient,
               )
             : null,
         borderRadius: BorderRadius.circular(4 * scale),
@@ -567,16 +563,16 @@ class _Avatar extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: color,
-        border: Border.all(color: AppColors.colorWhite, width: 2),
+        border: Border.all(color: AppColors.surface, width: 2),
         boxShadow: [
           BoxShadow(
-            color: AppColors.colorBlack.withAlpha(25),
+            color: AppColors.shadow.withAlpha(25),
             blurRadius: 6,
             offset: const Offset(0, 2),
           ),
         ],
       ),
-      child: const Icon(Icons.person, color: AppColors.colorWhite, size: 18),
+      child: const Icon(Icons.person, color: AppColors.onColor, size: 18),
     );
   }
 }
@@ -602,10 +598,10 @@ class _Badge extends StatelessWidget {
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.colorWhite, width: 2),
+        border: Border.all(color: AppColors.surface, width: 2),
         boxShadow: [
           BoxShadow(
-            color: AppColors.colorBlack.withAlpha(30),
+            color: AppColors.shadow.withAlpha(30),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),

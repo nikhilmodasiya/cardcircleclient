@@ -75,11 +75,11 @@ class _SwipeToEnterState extends State<SwipeToEnter>
             child: Container(
               height: _height,
               decoration: BoxDecoration(
-                color: AppColors.primaryColor,
+                color: AppColors.buttonPrimary,
                 borderRadius: BorderRadius.circular(_height / 2),
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.primaryColor.withAlpha(70),
+                    color: AppColors.buttonPrimary.withAlpha(70),
                     blurRadius: 20,
                     offset: const Offset(0, 8),
                   ),
@@ -100,7 +100,7 @@ class _SwipeToEnterState extends State<SwipeToEnter>
                           child: Text(
                             widget.label,
                             style: const TextStyle(
-                              color: AppColors.colorWhite,
+                              color: AppColors.buttonPrimaryText,
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
                             ),
@@ -112,7 +112,7 @@ class _SwipeToEnterState extends State<SwipeToEnter>
                         child: Icon(
                           Icons.keyboard_double_arrow_right_rounded,
                           size: 20,
-                          color: AppColors.colorWhite.withAlpha(110),
+                          color: AppColors.onColor.withAlpha(110),
                         ),
                       ),
                       Positioned(
@@ -147,11 +147,11 @@ class _CardKnob extends StatelessWidget {
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: AppColors.colorWhite,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(8),
         boxShadow: [
           BoxShadow(
-            color: AppColors.colorBlack.withAlpha(40),
+            color: AppColors.shadow.withAlpha(40),
             blurRadius: 8,
             offset: const Offset(0, 3),
           ),
@@ -181,7 +181,7 @@ class _CardKnob extends StatelessWidget {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(2),
                 gradient: const LinearGradient(
-                  colors: [Color(0xFFF3DA8C), Color(0xFFC9A24A)],
+                  colors: AppColors.cardChipGradient,
                 ),
               ),
             ),

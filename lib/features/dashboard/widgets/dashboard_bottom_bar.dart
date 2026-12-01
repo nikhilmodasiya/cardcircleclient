@@ -37,7 +37,7 @@ class DashboardBottomBar extends StatelessWidget {
           borderRadius: radius,
           boxShadow: [
             BoxShadow(
-              color: AppColors.colorBlack.withAlpha(20),
+              color: AppColors.shadow.withAlpha(20),
               blurRadius: 24,
               offset: const Offset(0, 8),
             ),
@@ -52,9 +52,9 @@ class DashboardBottomBar extends StatelessWidget {
               height: _height,
               padding: const EdgeInsets.all(_padding),
               decoration: BoxDecoration(
-                color: AppColors.colorWhite.withAlpha(200),
+                color: AppColors.surface.withAlpha(200),
                 borderRadius: radius,
-                border: Border.all(color: AppColors.colorWhite.withAlpha(230)),
+                border: Border.all(color: AppColors.surface.withAlpha(230)),
               ),
               child: Row(
                 children: [
@@ -87,11 +87,9 @@ class _TabItem extends StatelessWidget {
   final bool isSelected;
   final VoidCallback onTap;
 
-  static const _inactive = Color(0xFF8A9099); // grey icons/labels
-
   @override
   Widget build(BuildContext context) {
-    final color = isSelected ? AppColors.colorWhite : _inactive;
+    final color = isSelected ? AppColors.tabActiveText : AppColors.tabInactive;
     return Semantics(
       button: true,
       selected: isSelected,
@@ -103,15 +101,18 @@ class _TabItem extends StatelessWidget {
           duration: const Duration(milliseconds: 220),
           curve: Curves.easeOut,
           decoration: BoxDecoration(
-            color: isSelected
-                ? AppColors.primaryColor
-                : AppColors.colorTransparent,
+            color: isSelected ? AppColors.tabActive : AppColors.transparent,
             borderRadius: BorderRadius.circular(26), // fully round 52px pill
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              SvgPicture.asset(tab.iconPath, width: 20, height: 20),
+              SvgPicture.asset(
+                tab.iconPath,
+                width: 15,
+                height: 15,
+                colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+              ),
               const SizedBox(height: 4),
               Text(
                 tab.label,

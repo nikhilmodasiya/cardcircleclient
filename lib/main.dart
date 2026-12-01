@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'app/app_colors.dart' show AppColors;
+import 'app/app_theme.dart' show AppTheme;
 import 'app/app_strings.dart' show AppStrings;
 import 'app/router.dart';
 import 'core/utils/message_utils.dart' show scaffoldMessengerKey;
@@ -19,11 +19,7 @@ class MyApp extends ConsumerWidget {
       title: AppStrings.appName,
       debugShowCheckedModeBanner: false,
       scaffoldMessengerKey: scaffoldMessengerKey,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorSchemeSeed: AppColors.primaryColor,
-        scaffoldBackgroundColor: AppColors.backgroundColor,
-      ),
+      theme: AppTheme.light,
       routerConfig: ref.watch(routerProvider),
     );
   }

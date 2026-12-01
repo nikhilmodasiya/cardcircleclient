@@ -65,13 +65,13 @@ class ProfilePhoto extends StatelessWidget {
             image,
             if (isLoading)
               ColoredBox(
-                color: AppColors.colorBlack.withAlpha(90),
+                color: AppColors.scrim.withAlpha(90),
                 child: const Center(
                   child: SizedBox.square(
                     dimension: 22,
                     child: CircularProgressIndicator(
                       strokeWidth: 2.5,
-                      color: AppColors.colorWhite,
+                      color: AppColors.onColor,
                     ),
                   ),
                 ),

@@ -13,7 +13,7 @@ class CircleBackButton extends StatelessWidget {
     return Align(
       alignment: Alignment.centerLeft,
       child: Material(
-        color: AppColors.colorWhite,
+        color: AppColors.surface,
         shape: const CircleBorder(
           side: BorderSide(color: AppColors.borderColor),
         ),

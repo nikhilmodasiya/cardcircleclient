@@ -39,7 +39,7 @@ class _GmailConsentSheet extends StatelessWidget {
               style: TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.w800,
-                color: AppColors.colorBlack,
+                color: AppColors.textHeading,
               ),
             ),
             const SizedBox(height: 8),
@@ -55,7 +55,7 @@ class _GmailConsentSheet extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14),
               decoration: BoxDecoration(
-                color: AppColors.colorWhite,
+                color: AppColors.surface,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(color: AppColors.borderColor),
               ),
@@ -135,7 +135,7 @@ class _Point extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.colorBlack,
+                    color: AppColors.textHeading,
                   ),
                 ),
                 const SizedBox(height: 2),

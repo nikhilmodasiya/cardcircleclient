@@ -60,7 +60,6 @@ class LoginScreen extends ConsumerWidget {
                 text: AppStrings.continueText,
                 trailingIcon: Icons.arrow_forward,
                 isEnabled: auth.isMobileValid,
-                disabledColor: AppColors.primaryDisabled,
                 showLoader: auth.isLoading,
                 action: () => _sendOtp(context, authNotifier),
               ),
@@ -95,10 +94,7 @@ class _AppLogo extends StatelessWidget {
           color: AppColors.primaryColor,
           borderRadius: BorderRadius.circular(14),
         ),
-        child: const Icon(
-          Icons.radio_button_checked,
-          color: AppColors.colorWhite,
-        ),
+        child: const Icon(Icons.radio_button_checked, color: AppColors.onColor),
       ),
     );
   }
@@ -113,7 +109,7 @@ class _WelcomeTitle extends StatelessWidget {
       fontSize: 32,
       height: 1.12, // 2 lines = 74px
       fontWeight: FontWeight.bold,
-      color: AppColors.colorBlack,
+      color: AppColors.textHeading,
     );
     return RichText(
       text: TextSpan(
@@ -155,7 +151,7 @@ class _TermsTextState extends ConsumerState<_TermsText> {
   @override
   Widget build(BuildContext context) {
     const bold = TextStyle(
-      color: AppColors.primaryColor,
+      color: AppColors.textLink,
       fontWeight: FontWeight.w600,
     );
     return Text.rich(

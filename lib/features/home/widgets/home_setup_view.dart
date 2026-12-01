@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../../app/app_colors.dart' show AppColors;
+import '../../../app/app_colors.dart' show AppColors, IllustrationColors;
 import '../../../app/app_dimens.dart' show AppDimens;
 import '../../../app/app_strings.dart' show AppStrings;
 import '../../../shared/initials_avatar.dart' show InitialsAvatar;
@@ -121,10 +121,7 @@ class _WelcomeCard extends StatelessWidget {
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [
-                      Color.lerp(AppColors.primaryColor, Colors.black, 0.08)!,
-                      AppColors.primaryColor,
-                    ],
+                    colors: AppColors.primaryGradient,
                   ),
                 ),
               ),
@@ -137,8 +134,8 @@ class _WelcomeCard extends StatelessWidget {
                     center: const Alignment(0.9, -0.2),
                     radius: 1.0,
                     colors: [
-                      AppColors.colorWhite.withAlpha(70),
-                      AppColors.colorWhite.withAlpha(0),
+                      AppColors.onColor.withAlpha(70),
+                      AppColors.onColor.withAlpha(0),
                     ],
                   ),
                 ),
@@ -169,7 +166,7 @@ class _WelcomeCard extends StatelessWidget {
                   const Text(
                     AppStrings.setupTitle,
                     style: TextStyle(
-                      color: AppColors.colorWhite,
+                      color: AppColors.onColor,
                       fontSize: 22,
                       height: 1.2,
                       fontWeight: FontWeight.w800,
@@ -181,7 +178,7 @@ class _WelcomeCard extends StatelessWidget {
                     child: Text(
                       AppStrings.setupBody,
                       style: TextStyle(
-                        color: AppColors.colorWhite.withAlpha(215),
+                        color: AppColors.onColor.withAlpha(215),
                         fontSize: 14,
                         height: 1.4,
                       ),
@@ -207,7 +204,7 @@ class _Chip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: AppColors.colorWhite.withAlpha(45),
+        color: AppColors.onColor.withAlpha(45),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
@@ -215,7 +212,7 @@ class _Chip extends StatelessWidget {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: const TextStyle(
-          color: AppColors.colorWhite,
+          color: AppColors.onColor,
           fontSize: 12,
           fontWeight: FontWeight.w700,
         ),
@@ -243,14 +240,14 @@ class _ProgressRing extends StatelessWidget {
             value: total == 0 ? 0 : done / total,
             strokeWidth: 4,
             strokeCap: StrokeCap.round,
-            color: AppColors.colorWhite,
-            backgroundColor: AppColors.colorWhite.withAlpha(60),
+            color: AppColors.onColor,
+            backgroundColor: AppColors.onColor.withAlpha(60),
           ),
           Center(
             child: Text(
               '$done/$total',
               style: const TextStyle(
-                color: AppColors.colorWhite,
+                color: AppColors.onColor,
                 fontSize: 15,
                 fontWeight: FontWeight.w800,
               ),
@@ -284,13 +281,13 @@ class _StepCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.colorWhite,
+      color: AppColors.surface,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(22),
         side: BorderSide(
           color: isDone
-              ? AppColors.colorGreen.withAlpha(140)
+              ? AppColors.success.withAlpha(140)
               : AppColors.borderColor,
           width: isDone ? 1.5 : 1,
         ),
@@ -311,7 +308,7 @@ class _StepCard extends StatelessWidget {
                       '${AppStrings.step} $step',
                       style: TextStyle(
                         color: isDone
-                            ? AppColors.colorGreen
+                            ? AppColors.success
                             : AppColors.primaryColor,
                         fontSize: 11,
                         letterSpacing: 0.6,
@@ -322,7 +319,7 @@ class _StepCard extends StatelessWidget {
                     Text(
                       title,
                       style: const TextStyle(
-                        color: AppColors.colorBlack,
+                        color: AppColors.textHeading,
                         fontSize: 17,
                         height: 1.25,
                         fontWeight: FontWeight.w800,
@@ -345,13 +342,13 @@ class _StepCard extends StatelessWidget {
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: isDone ? AppColors.colorGreen : AppColors.primaryColor,
+                  color: isDone ? AppColors.success : AppColors.buttonPrimary,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   isDone ? Icons.check_rounded : Icons.arrow_forward_rounded,
                   size: 18,
-                  color: AppColors.colorWhite,
+                  color: AppColors.onColor,
                 ),
               ),
             ],
@@ -381,7 +378,7 @@ class _CardsIllustration extends StatelessWidget {
           top: 14,
           child: Transform.rotate(
             angle: -0.28,
-            child: _card(const Color(0xFF2B3140)),
+            child: _card(IllustrationColors.cardSlate),
           ),
         ),
         // Front card.
@@ -392,7 +389,7 @@ class _CardsIllustration extends StatelessWidget {
             angle: -0.12,
             child: Stack(
               children: [
-                _card(const Color(0xFF151A24)),
+                _card(IllustrationColors.cardDark),
                 // Gold chip.
                 Positioned(
                   left: 8,
@@ -401,7 +398,7 @@ class _CardsIllustration extends StatelessWidget {
                     width: 11,
                     height: 9,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE4C76B),
+                      color: IllustrationColors.chipGold,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -416,7 +413,7 @@ class _CardsIllustration extends StatelessWidget {
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: const Color(0xFF7BC47F).withAlpha(200),
+                        color: IllustrationColors.accentGreen.withAlpha(200),
                         width: 2,
                       ),
                     ),
@@ -434,11 +431,11 @@ class _CardsIllustration extends StatelessWidget {
             width: 28,
             height: 28,
             decoration: BoxDecoration(
-              color: AppColors.colorWhite,
+              color: AppColors.surface,
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.colorBlack.withAlpha(30),
+                  color: AppColors.shadow.withAlpha(30),
                   blurRadius: 6,
                   offset: const Offset(0, 2),
                 ),
@@ -447,7 +444,7 @@ class _CardsIllustration extends StatelessWidget {
             child: const Icon(
               Icons.mail_rounded,
               size: 15,
-              color: AppColors.colorRed,
+              color: AppColors.error,
             ),
           ),
         ),
@@ -463,7 +460,7 @@ class _CardsIllustration extends StatelessWidget {
       borderRadius: BorderRadius.circular(6),
       boxShadow: [
         BoxShadow(
-          color: AppColors.colorBlack.withAlpha(40),
+          color: AppColors.shadow.withAlpha(40),
           blurRadius: 6,
           offset: const Offset(0, 3),
         ),
@@ -480,9 +477,9 @@ class _CircleIllustration extends StatelessWidget {
   final String? photoUrl;
 
   static const _friends = [
-    (Color(0xFF2EC4B6), -2.4), // teal, top-left
-    (Color(0xFFF4A261), -0.25), // orange, right
-    (Color(0xFFE63971), 2.05), // pink, bottom-left
+    (IllustrationColors.personTeal, -2.4), // top-left
+    (IllustrationColors.personOrange, -0.25), // right
+    (IllustrationColors.personRose, 2.05), // bottom-left
   ];
 
   @override
@@ -522,12 +519,12 @@ class _CircleIllustration extends StatelessWidget {
               decoration: BoxDecoration(
                 color: color,
                 shape: BoxShape.circle,
-                border: Border.all(color: AppColors.colorWhite, width: 2),
+                border: Border.all(color: AppColors.surface, width: 2),
               ),
               child: const Icon(
                 Icons.person_rounded,
                 size: 13,
-                color: AppColors.colorWhite,
+                color: AppColors.onColor,
               ),
             ),
           ),

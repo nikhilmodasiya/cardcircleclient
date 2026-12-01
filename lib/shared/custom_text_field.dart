@@ -51,7 +51,7 @@ class CustomTextField extends StatelessWidget {
     this.suffixIcon,
     this.obscureText = false,
     this.isFocused = false,
-    this.fillColor = AppColors.colorWhite,
+    this.fillColor = AppColors.surface,
     this.controller,
     this.initialValue,
     this.validator,
@@ -78,7 +78,7 @@ class CustomTextField extends StatelessWidget {
           text: TextSpan(
             text: required ? '* ' : '',
             style: TextStyle(
-              color: AppColors.colorRed,
+              color: AppColors.error,
               fontSize: 13,
               height: 1.23,
               fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,

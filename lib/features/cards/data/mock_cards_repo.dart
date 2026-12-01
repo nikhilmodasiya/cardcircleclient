@@ -6,9 +6,8 @@ import '../models/credit_card.dart';
 import '../models/gmail_import.dart';
 import 'card_catalog.dart';
 
-/// In-memory [CardsRepo] until the cards API is ready.
-/// Delete this file (and card_catalog.dart) once AppConstants.mockCardsApi
-/// is false for good.
+/// In-memory [CardsRepo]. Still used for the Gmail import
+/// (AppConstants.mockGmailApi) until that API is ready.
 class MockCardsRepo implements CardsRepo {
   List<CreditCard> _myCards = const [];
   DateTime? _gmailStartedAt;
@@ -25,12 +24,30 @@ class MockCardsRepo implements CardsRepo {
   }
 
   @override
-  Future<Either<List<CreditCard>, ApiError>> saveMyCards(
-    List<CreditCard> cards,
+  Future<Either<List<CreditCard>, ApiError>> addCards(
+    List<String> cardIds,
   ) async {
     await _delay();
-    _myCards = List.unmodifiable(cards);
-    return Either.left(_myCards);
+    final gmailIds = CardCatalog.gmailFound.map((c) => c.id).toSet();
+    final added = [
+      for (final id in cardIds)
+        if (!_myCards.any((c) => c.id == id))
+          if (CardCatalog.byId(id) case final card?)
+            card.copyWith(
+              source: gmailIds.contains(id) && _gmailStartedAt != null
+                  ? CardSource.gmail
+                  : CardSource.manual,
+            ),
+    ];
+    _myCards = List.unmodifiable([..._myCards, ...added]);
+    return Either.left(added);
+  }
+
+  @override
+  Future<Either<bool, ApiError>> removeCard(String cardId) async {
+    await _delay();
+    _myCards = List.unmodifiable(_myCards.where((c) => c.id != cardId));
+    return Either.left(true);
   }
 
   @override

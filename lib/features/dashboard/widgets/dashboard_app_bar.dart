@@ -18,6 +18,7 @@ class DashboardAppBar extends StatelessWidget {
     required this.unreadNotifications,
     this.onBellTap,
     this.onAvatarTap,
+    this.onAddTap,
   });
 
   final String title;
@@ -28,6 +29,9 @@ class DashboardAppBar extends StatelessWidget {
   final int unreadNotifications;
   final VoidCallback? onBellTap;
   final VoidCallback? onAvatarTap;
+
+  /// When set, a "+" button replaces the bell (Cards tab -> add cards).
+  final VoidCallback? onAddTap;
 
   @override
   Widget build(BuildContext context) {
@@ -50,11 +54,14 @@ class DashboardAppBar extends StatelessWidget {
                 fontSize: 32,
                 height: 1.2,
                 fontWeight: FontWeight.bold,
-                color: AppColors.colorBlack,
+                color: AppColors.textHeading,
               ),
             ),
           ),
-          _BellButton(count: unreadNotifications, onTap: onBellTap),
+          if (onAddTap != null)
+            _CircleIconButton(icon: Icons.add_rounded, onTap: onAddTap)
+          else
+            _BellButton(count: unreadNotifications, onTap: onBellTap),
           const SizedBox(width: 6),
           GestureDetector(
             onTap: onAvatarTap,
@@ -67,6 +74,30 @@ class DashboardAppBar extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// White 42px circle with a thin border (bell / "+").
+class _CircleIconButton extends StatelessWidget {
+  const _CircleIconButton({required this.icon, this.onTap});
+
+  final IconData icon;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surface,
+      shape: const CircleBorder(side: BorderSide(color: AppColors.borderColor)),
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: onTap,
+        child: SizedBox.square(
+          dimension: 42,
+          child: Icon(icon, size: 24, color: AppColors.textHeading),
+        ),
       ),
     );
   }
@@ -89,7 +120,7 @@ class _BellButton extends StatelessWidget {
             left: 0,
             bottom: 0,
             child: Material(
-              color: AppColors.colorWhite,
+              color: AppColors.surface,
               shape: const CircleBorder(
                 side: BorderSide(color: AppColors.borderColor),
               ),
@@ -116,7 +147,7 @@ class _BellButton extends StatelessWidget {
                 height: 18,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: AppColors.colorRed,
+                  color: AppColors.error,
                   shape: BoxShape.circle,
                   border: Border.all(
                     color: AppColors.backgroundColor,
@@ -126,7 +157,7 @@ class _BellButton extends StatelessWidget {
                 child: Text(
                   count > 9 ? '9+' : '$count',
                   style: const TextStyle(
-                    color: AppColors.colorWhite,
+                    color: AppColors.onColor,
                     fontSize: 9,
                     fontWeight: FontWeight.w700,
                   ),

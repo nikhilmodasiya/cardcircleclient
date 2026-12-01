@@ -1,38 +1,47 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../app/app_constants.dart' show AppConstants;
 import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/dio_provider.dart';
 
 /// SERVICE = only talks to the API and returns the JSON.
-/// TODO: confirm request / response shapes with the backend.
+/// TODO: confirm the Gmail request / response shapes with the backend.
 class CardsService {
   CardsService(this._dio);
   final Dio _dio;
 
-  /// -> data: { "cards": [CreditCard] }
+  /// GET /me/cards -> data: { "data": [{ "card": {...}, "nickname", "addedAt" }] }
   Future<Map<String, dynamic>> getMyCards() async {
     final response = await _dio.get(ApiEndpoints.myCards);
     return response.data as Map<String, dynamic>;
   }
 
-  /// body: { "cards": [{ cardId, network, variant, source }] }
-  /// -> data: { "cards": [CreditCard] }
-  Future<Map<String, dynamic>> saveMyCards(
-    List<Map<String, dynamic>> cards,
-  ) async {
-    final response = await _dio.put(
+  /// POST /me/cards  body: { "cardIds": [135] }
+  /// -> data: { "added": [135], "alreadyHeld": [], "data": [...] }
+  Future<Map<String, dynamic>> addCards(List<int> cardIds) async {
+    final response = await _dio.post(
       ApiEndpoints.myCards,
-      data: {'cards': cards},
+      data: {'cardIds': cardIds},
     );
     return response.data as Map<String, dynamic>;
   }
 
-  /// -> data: { "cards": [CreditCard] }
-  Future<Map<String, dynamic>> searchCatalog(String query) async {
+  /// DELETE /me/cards/{id}
+  Future<Map<String, dynamic>> removeCard(String cardId) async {
+    final response = await _dio.delete(ApiEndpoints.myCard(cardId));
+    return response.data as Map<String, dynamic>;
+  }
+
+  /// GET /cards/search?q=HDFC&limit=20
+  /// -> data: { "data": [{ "name", "issuer", "options": [...] }] }
+  Future<Map<String, dynamic>> searchCards(
+    String query, {
+    int limit = AppConstants.cardSearchLimit,
+  }) async {
     final response = await _dio.get(
-      ApiEndpoints.cardCatalog,
-      queryParameters: {'q': query},
+      ApiEndpoints.cardSearch,
+      queryParameters: {'q': query, 'limit': limit},
     );
     return response.data as Map<String, dynamic>;
   }

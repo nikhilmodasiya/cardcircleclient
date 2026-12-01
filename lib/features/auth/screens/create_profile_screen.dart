@@ -61,7 +61,7 @@ class CreateProfileScreen extends ConsumerWidget {
                       fontSize: 30,
                       height: 1.2,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.colorBlack,
+                      color: AppColors.textHeading,
                     ),
                   ),
                   const SizedBox(height: 11),
@@ -216,7 +216,7 @@ class CreateProfileScreen extends ConsumerWidget {
             onPressed: () => Navigator.pop(dialogContext, true),
             child: const Text(
               AppStrings.logout,
-              style: TextStyle(color: AppColors.colorRed),
+              style: TextStyle(color: AppColors.error),
             ),
           ),
         ],
@@ -249,13 +249,10 @@ class CreateProfileScreen extends ConsumerWidget {
               },
             ),
             ListTile(
-              leading: const Icon(
-                Icons.delete_outline,
-                color: AppColors.colorRed,
-              ),
+              leading: const Icon(Icons.delete_outline, color: AppColors.error),
               title: const Text(
                 AppStrings.removePhoto,
-                style: TextStyle(color: AppColors.colorRed),
+                style: TextStyle(color: AppColors.error),
               ),
               onTap: () {
                 Navigator.pop(sheetContext);
@@ -327,7 +324,7 @@ class _AddPhoto extends StatelessWidget {
                     ),
                     child: Icon(
                       hasPhoto ? Icons.edit_outlined : Icons.add,
-                      color: AppColors.colorWhite,
+                      color: AppColors.onColor,
                       size: hasPhoto ? 15 : 18,
                     ),
                   ),
@@ -354,7 +351,7 @@ class _EmptyPhoto extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.colorWhite,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(28),
         border: Border.all(color: AppColors.borderColor),
       ),

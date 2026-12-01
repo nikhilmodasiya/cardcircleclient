@@ -10,13 +10,13 @@ class MyCardRow extends StatelessWidget {
   const MyCardRow({
     super.key,
     required this.card,
-    required this.onEdit,
     required this.onRemove,
+    this.onEdit,
   });
 
   final CreditCard card;
-  final VoidCallback onEdit;
   final VoidCallback onRemove;
+  final VoidCallback? onEdit; // null = network chip can't be changed
 
   @override
   Widget build(BuildContext context) {
@@ -46,8 +46,13 @@ class MyCardRow extends StatelessWidget {
                     fontSize: 13,
                   ),
                 ),
-                const SizedBox(height: 8),
-                _NetworkChip(card: card, onTap: onEdit),
+                if (card.networkLabel.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  _NetworkChip(
+                    card: card,
+                    onTap: card.canChangeNetwork ? onEdit : null,
+                  ),
+                ],
               ],
             ),
           ),
@@ -55,7 +60,7 @@ class MyCardRow extends StatelessWidget {
             onPressed: onRemove,
             tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
             style: IconButton.styleFrom(
-              backgroundColor: AppColors.greyChip,
+              backgroundColor: AppColors.surfaceMuted,
               minimumSize: const Size.square(28),
               fixedSize: const Size.square(28),
               padding: EdgeInsets.zero,
@@ -113,16 +118,12 @@ class CardResultRow extends StatelessWidget {
             if (isAdded)
               const Row(
                 children: [
-                  Icon(
-                    Icons.check_rounded,
-                    size: 16,
-                    color: AppColors.colorGreen,
-                  ),
+                  Icon(Icons.check_rounded, size: 16, color: AppColors.success),
                   SizedBox(width: 4),
                   Text(
                     AppStrings.added,
                     style: TextStyle(
-                      color: AppColors.colorGreen,
+                      color: AppColors.success,
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
                     ),
@@ -133,7 +134,8 @@ class CardResultRow extends StatelessWidget {
               FilledButton.icon(
                 onPressed: onAdd,
                 style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.primaryColor,
+                  backgroundColor: AppColors.buttonPrimary,
+                  foregroundColor: AppColors.buttonPrimaryText,
                   minimumSize: const Size(0, 34),
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   shape: RoundedRectangleBorder(
@@ -163,65 +165,58 @@ class _Name extends StatelessWidget {
     maxLines: 1,
     overflow: TextOverflow.ellipsis,
     style: const TextStyle(
-      color: AppColors.colorBlack,
+      color: AppColors.textHeading,
       fontSize: 16,
       fontWeight: FontWeight.w700,
     ),
   );
 }
 
-/// Grey "VISA Classic ✎" chip. Tap to change network / variant.
+/// Grey "Visa Signature ✎" chip. Tap to change the network / tier
+/// (only when the card has more than one; otherwise no ✎ and no tap).
 class _NetworkChip extends StatelessWidget {
-  const _NetworkChip({required this.card, required this.onTap});
+  const _NetworkChip({required this.card, this.onTap});
 
   final CreditCard card;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.greyChip,
+      color: AppColors.surfaceMuted,
       borderRadius: BorderRadius.circular(8),
       child: InkWell(
         borderRadius: BorderRadius.circular(8),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 4, 4, 4),
+          padding: EdgeInsets.fromLTRB(8, 4, onTap == null ? 8 : 4, 4),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                card.network.label,
+                card.networkLabel,
                 style: const TextStyle(
-                  color: AppColors.colorBlack,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w900,
-                  fontStyle: FontStyle.italic,
-                ),
-              ),
-              const SizedBox(width: 6),
-              Text(
-                card.variant,
-                style: const TextStyle(
-                  color: AppColors.colorBlack,
+                  color: AppColors.textHeading,
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              const SizedBox(width: 8),
-              Container(
-                width: 22,
-                height: 18,
-                decoration: BoxDecoration(
-                  color: AppColors.primaryTint,
-                  borderRadius: BorderRadius.circular(6),
+              if (onTap != null) ...[
+                const SizedBox(width: 8),
+                Container(
+                  width: 22,
+                  height: 18,
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryTint,
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: const Icon(
+                    Icons.edit_outlined,
+                    size: 12,
+                    color: AppColors.primaryColor,
+                  ),
                 ),
-                child: const Icon(
-                  Icons.edit_outlined,
-                  size: 12,
-                  color: AppColors.primaryColor,
-                ),
-              ),
+              ],
             ],
           ),
         ),

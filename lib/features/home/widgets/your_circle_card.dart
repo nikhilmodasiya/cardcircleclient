@@ -42,7 +42,7 @@ class YourCircleCard extends StatelessWidget {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               stops: [0, 0.45],
-              colors: [Color(0xFFE4E1FB), AppColors.colorWhite],
+              colors: [AppColors.accentTint, AppColors.surface],
             ),
           ),
           padding: const EdgeInsets.fromLTRB(14, 0, 14, 16),
@@ -52,7 +52,7 @@ class YourCircleCard extends StatelessWidget {
               Text(
                 '${circle.cardCount}',
                 style: const TextStyle(
-                  color: Color(0xFF111827),
+                  color: AppColors.textHeading,
                   fontSize: 46,
                   height: 1.05,
                   fontWeight: FontWeight.w900,
@@ -117,7 +117,7 @@ class YourCircleCard extends StatelessWidget {
                           ],
                         ),
                         style: const TextStyle(
-                          color: AppColors.colorBlack,
+                          color: AppColors.textHeading,
                           fontSize: 14,
                         ),
                       ),
@@ -132,7 +132,7 @@ class YourCircleCard extends StatelessWidget {
                       child: const Text(
                         AppStrings.review,
                         style: TextStyle(
-                          color: AppColors.primaryColor,
+                          color: AppColors.textLink,
                           fontSize: 14,
                           fontWeight: FontWeight.w800,
                         ),
@@ -209,7 +209,7 @@ class _CardFan extends StatelessWidget {
                   color: friend.color,
                   photoUrl: friend.photoUrl,
                   size: _avatar,
-                  borderColor: AppColors.colorWhite,
+                  borderColor: AppColors.surface,
                 ),
               ),
             );
@@ -236,14 +236,14 @@ class _ExploreButton extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primaryColor.withAlpha(80),
+            color: AppColors.buttonPrimary.withAlpha(80),
             blurRadius: 22,
             offset: const Offset(0, 8),
           ),
         ],
       ),
       child: Material(
-        color: AppColors.primaryColor,
+        color: AppColors.buttonPrimary,
         borderRadius: BorderRadius.circular(18),
         child: InkWell(
           borderRadius: BorderRadius.circular(18),
@@ -256,7 +256,7 @@ class _ExploreButton extends StatelessWidget {
                 Text(
                   AppStrings.exploreYourCircle,
                   style: TextStyle(
-                    color: AppColors.colorWhite,
+                    color: AppColors.onColor,
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                   ),
@@ -265,7 +265,7 @@ class _ExploreButton extends StatelessWidget {
                 Icon(
                   Icons.arrow_forward_rounded,
                   size: 18,
-                  color: AppColors.colorWhite,
+                  color: AppColors.onColor,
                 ),
               ],
             ),

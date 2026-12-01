@@ -108,7 +108,7 @@ class PersonRow extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    color: AppColors.colorBlack,
+                    color: AppColors.textHeading,
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                   ),
@@ -160,7 +160,7 @@ class _PillButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: filled ? AppColors.primaryColor : AppColors.greyChip,
+      color: filled ? AppColors.buttonPrimary : AppColors.buttonSecondary,
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
@@ -173,7 +173,9 @@ class _PillButton extends StatelessWidget {
           child: Text(
             label,
             style: TextStyle(
-              color: filled ? AppColors.colorWhite : AppColors.textPrimary,
+              color: filled
+                  ? AppColors.buttonPrimaryText
+                  : AppColors.buttonSecondaryText,
               fontSize: 14,
               fontWeight: FontWeight.w700,
             ),

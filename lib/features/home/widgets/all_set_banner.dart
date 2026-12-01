@@ -19,8 +19,6 @@ class AllSetBanner extends StatelessWidget {
   final VoidCallback onClose;
 
   static const _radius = 26.0;
-  static const _green = Color(0xFF1A9A52);
-  static const _teal = Color(0xFF27C2A0);
 
   @override
   Widget build(BuildContext context) {
@@ -37,11 +35,11 @@ class AllSetBanner extends StatelessWidget {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [_green, _teal],
+          colors: AppColors.successGradient,
         ),
         boxShadow: [
           BoxShadow(
-            color: _green.withAlpha(60),
+            color: AppColors.success.withAlpha(60),
             blurRadius: 24,
             offset: const Offset(0, 10),
           ),
@@ -54,17 +52,21 @@ class AllSetBanner extends StatelessWidget {
             width: 54,
             height: 54,
             decoration: const BoxDecoration(
-              color: AppColors.colorWhite,
+              color: AppColors.surface,
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.check_rounded, size: 30, color: _green),
+            child: const Icon(
+              Icons.check_rounded,
+              size: 30,
+              color: AppColors.success,
+            ),
           ),
           const SizedBox(height: 12),
           Text(
             title,
             textAlign: TextAlign.center,
             style: const TextStyle(
-              color: AppColors.colorWhite,
+              color: AppColors.onColor,
               fontSize: 21,
               fontWeight: FontWeight.w800,
             ),
@@ -74,7 +76,7 @@ class AllSetBanner extends StatelessWidget {
             '$cardCount $wallet ${AppStrings.allSetBody}',
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: AppColors.colorWhite.withAlpha(225),
+              color: AppColors.onColor.withAlpha(225),
               fontSize: 14,
               height: 1.4,
             ),
@@ -84,7 +86,7 @@ class AllSetBanner extends StatelessWidget {
             children: [
               Expanded(
                 child: Material(
-                  color: AppColors.colorWhite,
+                  color: AppColors.surface,
                   borderRadius: BorderRadius.circular(14),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(14),
@@ -97,13 +99,13 @@ class AllSetBanner extends StatelessWidget {
                           Icon(
                             Icons.receipt_long_rounded,
                             size: 16,
-                            color: _green,
+                            color: AppColors.success,
                           ),
                           SizedBox(width: 8),
                           Text(
                             AppStrings.tryItOnABill,
                             style: TextStyle(
-                              color: _green,
+                              color: AppColors.success,
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
                             ),
@@ -116,7 +118,7 @@ class AllSetBanner extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Material(
-                color: AppColors.colorWhite.withAlpha(50),
+                color: AppColors.onColor.withAlpha(50),
                 borderRadius: BorderRadius.circular(14),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(14),
@@ -128,7 +130,7 @@ class AllSetBanner extends StatelessWidget {
                       child: Text(
                         AppStrings.close,
                         style: TextStyle(
-                          color: AppColors.colorWhite,
+                          color: AppColors.onColor,
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
                         ),

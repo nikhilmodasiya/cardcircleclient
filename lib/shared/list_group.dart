@@ -13,7 +13,7 @@ class ListGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.colorWhite,
+      color: AppColors.surface,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(radius),
@@ -63,7 +63,7 @@ class SectionLabel extends StatelessWidget {
             Text(
               trailing!,
               style: const TextStyle(
-                color: AppColors.primaryColor,
+                color: AppColors.textLink,
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
               ),
@@ -86,7 +86,7 @@ class SetupHeader extends StatelessWidget {
     return Row(
       children: [
         Material(
-          color: AppColors.colorWhite,
+          color: AppColors.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
             side: const BorderSide(color: AppColors.borderColor),
@@ -137,7 +137,7 @@ class SetupTitle extends StatelessWidget {
             height: 1.15,
             fontWeight: FontWeight.w800,
             letterSpacing: -0.5,
-            color: AppColors.colorBlack,
+            color: AppColors.textHeading,
           ),
         ),
         const SizedBox(height: 8),

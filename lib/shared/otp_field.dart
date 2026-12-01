@@ -38,7 +38,7 @@ class OtpField extends StatelessWidget {
                     margin: const EdgeInsets.symmetric(horizontal: 4),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: AppColors.colorWhite,
+                      color: AppColors.surface,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
                         color: isActive

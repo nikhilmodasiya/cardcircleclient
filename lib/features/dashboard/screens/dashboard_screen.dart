@@ -40,6 +40,9 @@ class DashboardScreen extends ConsumerWidget {
               unreadNotifications: dashboard.unreadNotifications,
               onBellTap: () {}, // notifications screen comes later
               onAvatarTap: () => context.push('/profile'),
+              onAddTap: dashboard.tab == DashboardTab.cards
+                  ? () => context.push('/add-cards')
+                  : null,
             ),
             Expanded(
               // IndexedStack keeps each tab's scroll position.

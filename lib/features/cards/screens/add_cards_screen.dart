@@ -8,6 +8,7 @@ import '../../../app/app_strings.dart' show AppStrings;
 import '../../../shared/custom_button.dart' show CustomButton;
 import '../../../shared/list_group.dart';
 import '../../../shared/search_field.dart' show SearchField;
+import '../models/credit_card.dart';
 import '../provider/add_cards_provider.dart';
 import '../widgets/card_rows.dart';
 import '../widgets/card_variant_sheet.dart';
@@ -174,17 +175,26 @@ class _AddCardsScreenState extends ConsumerState<AddCardsScreen> {
           for (final card in results)
             CardResultRow(
               card: card,
-              isAdded: state.isAdded(card.id),
-              onAdd: () {
-                _notifier.addCard(card);
-                _search.clear();
-                _notifier.search('');
-                FocusScope.of(context).unfocus();
-              },
+              isAdded: state.isAdded(card),
+              onAdd: () => _addCard(card),
             ),
         ],
       ),
     ];
+  }
+
+  /// Cards with more than one network / variant ask which one first.
+  Future<void> _addCard(CreditCard card) async {
+    FocusScope.of(context).unfocus();
+    var picked = card;
+    if (card.canChangeNetwork) {
+      final option = await showCardVariantSheet(context, card);
+      if (option == null || !mounted) return; // dismissed -> not added
+      picked = card.withOption(option);
+    }
+    _notifier.addCard(picked);
+    _search.clear();
+    _notifier.search('');
   }
 
   Future<void> _connectGmail() async {
@@ -196,7 +206,7 @@ class _AddCardsScreenState extends ConsumerState<AddCardsScreen> {
     final card = ref.read(addCardsProvider).cards.firstWhere((c) => c.id == id);
     final picked = await showCardVariantSheet(context, card);
     if (picked == null) return;
-    _notifier.updateCard(id, network: picked.$1, variant: picked.$2);
+    _notifier.changeOption(id, picked);
   }
 
   /// Keep reading the inbox in the background and go back to Home.
@@ -248,7 +258,6 @@ class _BottomActions extends StatelessWidget {
         borderRadius: 18,
         text: AppStrings.addACardToContinue,
         isEnabled: false,
-        disabledColor: AppColors.primaryDisabled,
         action: () {},
       );
     }

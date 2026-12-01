@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../app/app_colors.dart' show AppColors;
+import '../../../app/app_colors.dart' show AppColors, BrandColors;
 
 /// Gmail "M" drawn in code inside a white circle / rounded square.
 /// Swap for the official asset (assets/svg/gmail.svg) when available.
@@ -16,7 +16,7 @@ class GmailLogo extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: AppColors.colorWhite,
+        color: AppColors.surface,
         shape: radius == null ? BoxShape.circle : BoxShape.rectangle,
         borderRadius: radius == null ? null : BorderRadius.circular(radius!),
         border: radius == null
@@ -51,19 +51,19 @@ class _GmailPainter extends CustomPainter {
     final b = top + h - stroke / 2;
     final mid = Offset(w / 2, top + h * 0.55);
 
-    canvas.drawLine(Offset(l, t), Offset(l, b), p(const Color(0xFF4285F4)));
-    canvas.drawLine(Offset(r, t), Offset(r, b), p(const Color(0xFF34A853)));
-    canvas.drawLine(Offset(l, t), mid, p(const Color(0xFFEA4335)));
-    canvas.drawLine(mid, Offset(r, t), p(const Color(0xFFEA4335)));
+    canvas.drawLine(Offset(l, t), Offset(l, b), p(BrandColors.googleBlue));
+    canvas.drawLine(Offset(r, t), Offset(r, b), p(BrandColors.googleGreen));
+    canvas.drawLine(Offset(l, t), mid, p(BrandColors.googleRed));
+    canvas.drawLine(mid, Offset(r, t), p(BrandColors.googleRed));
     canvas.drawCircle(
       Offset(r, t),
       stroke / 2,
-      Paint()..color = const Color(0xFFFBBC04),
+      Paint()..color = BrandColors.googleYellow,
     );
     canvas.drawCircle(
       Offset(l, t),
       stroke / 2,
-      Paint()..color = const Color(0xFFC5221F),
+      Paint()..color = BrandColors.googleRedDark,
     );
   }
 

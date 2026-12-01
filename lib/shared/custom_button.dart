@@ -31,9 +31,9 @@ class CustomButton extends StatelessWidget {
     required this.action,
     this.showLoader = false,
     this.txtStyle,
-    this.btnColor = AppColors.primaryColor,
-    this.disabledColor = AppColors.colorBlack,
-    this.loaderColor = AppColors.colorWhite,
+    this.btnColor = AppColors.buttonPrimary,
+    this.disabledColor = AppColors.buttonDisabled,
+    this.loaderColor = AppColors.buttonPrimaryText,
     this.offsetDy = 3,
     this.cMargin,
     this.hideShadow = false,
@@ -59,14 +59,14 @@ class CustomButton extends StatelessWidget {
       ),
       child: Material(
         color: isEnabled && gradient != null
-            ? AppColors.colorTransparent
+            ? AppColors.transparent
             : isEnabled
             ? btnColor
             : disabledColor,
         borderRadius: BorderRadius.circular(borderRadius),
         child: InkWell(
-          splashColor: AppColors.colorWhite.withAlpha(40),
-          highlightColor: AppColors.colorWhite.withAlpha(10),
+          splashColor: AppColors.onColor.withAlpha(40),
+          highlightColor: AppColors.onColor.withAlpha(10),
           borderRadius: BorderRadius.circular(borderRadius),
           onTap: isEnabled && !showLoader ? action : null,
           child: SizedBox(
@@ -82,7 +82,8 @@ class CustomButton extends StatelessWidget {
                           Icon(
                             icon,
                             size: 18,
-                            color: txtStyle?.color ?? AppColors.colorWhite,
+                            color:
+                                txtStyle?.color ?? AppColors.buttonPrimaryText,
                           ),
                           const SizedBox(width: 8),
                         ],
@@ -93,7 +94,7 @@ class CustomButton extends StatelessWidget {
                             style:
                                 txtStyle ??
                                 const TextStyle(
-                                  color: AppColors.colorWhite,
+                                  color: AppColors.buttonPrimaryText,
                                   fontSize: 16,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -104,7 +105,8 @@ class CustomButton extends StatelessWidget {
                           Icon(
                             trailingIcon,
                             size: 18,
-                            color: txtStyle?.color ?? AppColors.colorWhite,
+                            color:
+                                txtStyle?.color ?? AppColors.buttonPrimaryText,
                           ),
                         ],
                       ],
