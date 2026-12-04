@@ -9,12 +9,18 @@ import 'mock_people.dart';
 /// Delete this file (and mock_people.dart) once AppConstants.mockCircleApi
 /// is false for good.
 class MockCircleRepo implements CircleRepo {
+  MockCircleRepo({this.api});
+
+  /// Real API for calls that are live (user search). Null -> mock people.
+  final CircleRepo? api;
+
   bool _isSetUp = false;
 
   Future<void> _delay() => Future<void>.delayed(AppConstants.mockDelay);
 
   @override
   Future<Either<List<CirclePerson>, ApiError>> searchUsers(String query) async {
+    if (api != null) return api!.searchUsers(query); // GET /users/search
     await _delay();
     final users = [...MockPeople.onApp, ...MockPeople.directory];
     return Either.left(users.where((p) => p.matches(query)).toList());
@@ -39,8 +45,4 @@ class MockCircleRepo implements CircleRepo {
     _isSetUp = true;
     return Either.left(true);
   }
-
-  @override
-  Future<Either<String, ApiError>> getInviteLink() async =>
-      Either.left(MockPeople.inviteLink);
 }

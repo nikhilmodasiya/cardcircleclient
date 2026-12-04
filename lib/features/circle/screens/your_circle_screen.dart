@@ -6,7 +6,7 @@ import '../../../app/app_colors.dart' show AppColors;
 import '../../../app/app_dimens.dart' show AppDimens;
 import '../../../app/app_strings.dart' show AppStrings;
 import '../../../shared/card_art.dart' show CardArt;
-import '../../../shared/list_group.dart' show ListGroup;
+import '../../../shared/list_group.dart' show ListGroup, SectionLabel;
 import '../../../shared/page_header.dart' show HeaderIconButton, PageHeader;
 import '../../../shared/search_field.dart' show SearchField;
 import '../../../shared/segmented_tabs.dart' show SegmentedTabs;
@@ -14,14 +14,18 @@ import '../../cards/models/credit_card.dart';
 import '../../cards/provider/cards_provider.dart';
 import '../models/circle_card.dart';
 import '../models/circle_person.dart';
+import '../models/group.dart';
 import '../provider/circle_provider.dart';
+import '../provider/groups_provider.dart';
 import '../widgets/circle_sheets.dart';
+import '../widgets/group_sheets.dart';
 import '../widgets/person_row.dart' show PersonAvatar;
 
 enum _CircleTab { friends, cards }
 
-/// "Your circle": friends the user follows and the cards they share.
-/// Person icon -> Your people (requests, followers). "+" -> Build circle.
+/// "Your circle": groups, friends the user follows and the cards they share.
+/// Header: Your people (requests, followers), Add people (Build circle).
+/// "+" -> New group.
 /// Opened from Home "Explore your circle".
 class YourCircleScreen extends ConsumerStatefulWidget {
   const YourCircleScreen({super.key});
@@ -41,13 +45,38 @@ class _YourCircleScreenState extends ConsumerState<YourCircleScreen> {
   }
 
   /// Friend profile (their cards, Following / unfollow).
-  void _openFriend(CircleFriend f) => context.push('/friend/${f.id}', extra: f);
+  /// Someone the user follows -> friend profile (their cards, unfollow).
+  /// A follower the user doesn't follow -> Your people · Followers.
+  void _openFriend(CircleFriend f) => f.youFollow
+      ? context.push('/friend/${f.id}', extra: f)
+      : _open('/your-people?tab=followers');
+
+  /// Group member -> their profile (with circle data when we have it).
+  void _openMember(CirclePerson p) {
+    final f = ref
+        .read(circleProvider)
+        .friends
+        .where((f) => f.id == p.id)
+        .firstOrNull;
+    context.push('/friend/${p.id}', extra: f);
+  }
+
+  Future<void> _reload() async {
+    await Future.wait([
+      ref.read(circleProvider.notifier).load(),
+      ref.read(groupsProvider.notifier).load(),
+    ]);
+  }
 
   @override
   Widget build(BuildContext context) {
     final circle = ref.watch(circleProvider);
     final wallet = ref.watch(cardsProvider).myCards;
+    final allGroups = ref.watch(groupsProvider).groups;
     final q = _query.trim().toLowerCase();
+    final groups = q.isEmpty
+        ? allGroups
+        : allGroups.where((g) => g.name.toLowerCase().contains(q)).toList();
 
     final friends = q.isEmpty
         ? circle.friends
@@ -63,7 +92,7 @@ class _YourCircleScreenState extends ConsumerState<YourCircleScreen> {
     if (!circle.isLoaded) {
       body = const Center(child: CircularProgressIndicator());
     } else if (_tab == _CircleTab.friends) {
-      body = friends.isEmpty
+      body = friends.isEmpty && groups.isEmpty
           ? _Empty(
               q.isEmpty
                   ? AppStrings.noFriendsInCircle
@@ -78,12 +107,32 @@ class _YourCircleScreenState extends ConsumerState<YourCircleScreen> {
                 110, // room for the "+" button
               ),
               children: [
-                ListGroup(
-                  children: [
-                    for (final f in friends)
-                      _FriendRow(friend: f, onTap: () => _openFriend(f)),
-                  ],
-                ),
+                if (groups.isNotEmpty) ...[
+                  const SectionLabel(AppStrings.groups),
+                  ListGroup(
+                    children: [
+                      for (final g in groups)
+                        _GroupRow(
+                          group: g,
+                          onTap: () => showGroupSheet(
+                            context,
+                            group: g,
+                            onMember: _openMember,
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                  if (friends.isNotEmpty)
+                    const SectionLabel(AppStrings.tabFriends),
+                ],
+                if (friends.isNotEmpty)
+                  ListGroup(
+                    children: [
+                      for (final f in friends)
+                        _FriendRow(friend: f, onTap: () => _openFriend(f)),
+                    ],
+                  ),
               ],
             );
     } else {
@@ -121,7 +170,9 @@ class _YourCircleScreenState extends ConsumerState<YourCircleScreen> {
     }
 
     return Scaffold(
-      floatingActionButton: _AddButton(onTap: () => _open('/build-circle')),
+      floatingActionButton: _AddButton(
+        onTap: () => showNewGroupSheet(context, friends: circle.friends),
+      ),
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -139,10 +190,21 @@ class _YourCircleScreenState extends ConsumerState<YourCircleScreen> {
                   PageHeader(
                     title: AppStrings.yourCircle,
                     onBack: context.pop,
-                    trailing: HeaderIconButton(
-                      icon: Icons.person_add_alt_outlined,
-                      tooltip: AppStrings.yourPeople,
-                      onTap: () => _open('/your-people'),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        HeaderIconButton(
+                          icon: Icons.people_alt_outlined,
+                          tooltip: AppStrings.yourPeople,
+                          onTap: () => _open('/your-people'),
+                        ),
+                        const SizedBox(width: 8),
+                        HeaderIconButton(
+                          icon: Icons.person_add_alt_outlined,
+                          tooltip: AppStrings.addPeople,
+                          onTap: () => _open('/add-people'),
+                        ),
+                      ],
                     ),
                   ),
                   const SizedBox(height: 18),
@@ -168,10 +230,7 @@ class _YourCircleScreenState extends ConsumerState<YourCircleScreen> {
               ),
             ),
             Expanded(
-              child: RefreshIndicator(
-                onRefresh: ref.read(circleProvider.notifier).load,
-                child: body,
-              ),
+              child: RefreshIndicator(onRefresh: _reload, child: body),
             ),
           ],
         ),
@@ -188,7 +247,7 @@ class _FriendRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final n = friend.cards.length;
+    final n = friend.shownCardCount;
     return InkWell(
       onTap: onTap,
       child: Padding(
@@ -217,7 +276,74 @@ class _FriendRow extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    '$n ${n == 1 ? AppStrings.cardOne : AppStrings.cardMany}',
+                    friend.youFollow
+                        ? '$n ${n == 1 ? AppStrings.cardOne : AppStrings.cardMany}'
+                        : AppStrings.followsYou,
+                    style: const TextStyle(
+                      color: AppColors.textHint,
+                      fontSize: 13,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(
+              Icons.chevron_right_rounded,
+              size: 24,
+              color: AppColors.textHint,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Group icon, name, "N people", chevron.
+class _GroupRow extends StatelessWidget {
+  const _GroupRow({required this.group, required this.onTap});
+
+  final CircleGroup group;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+        child: Row(
+          children: [
+            Container(
+              width: 42,
+              height: 42,
+              decoration: const BoxDecoration(
+                color: AppColors.primaryTint,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.groups_rounded,
+                size: 22,
+                color: AppColors.primaryColor,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    group.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppColors.textHeading,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  Text(
+                    peopleCount(group.memberCount),
                     style: const TextStyle(
                       color: AppColors.textHint,
                       fontSize: 13,
@@ -322,7 +448,9 @@ class _CardTile extends StatelessWidget {
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      '$n ${n == 1 ? AppStrings.friend : AppStrings.friends}',
+                      n == 1
+                          ? item.holders.first.firstName
+                          : '$n ${AppStrings.friends}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -376,7 +504,7 @@ class _AvatarStack extends StatelessWidget {
   }
 }
 
-/// Blue rounded-square "+" (add friends).
+/// Blue rounded-square "+" (new group).
 class _AddButton extends StatelessWidget {
   const _AddButton({required this.onTap});
 

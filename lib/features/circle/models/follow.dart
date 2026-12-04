@@ -1,4 +1,5 @@
 import '../../../core/utils/json_utils.dart';
+import '../../cards/models/credit_card.dart';
 import 'circle_person.dart';
 
 /// One page of a cursor list:
@@ -103,21 +104,104 @@ List<String> _sharedIds(Map<String, dynamic> json) {
 
 /// GET /me/following item: someone the user follows and how many of their
 /// cards the user can see.
-/// TODO: confirm the card count field with the backend (list was empty in
-/// testing); reads "cardCount", else the length of "cards".
+/// { "user", "followedAt", "sharedCardCount": 2 } (cards themselves are not
+/// sent; reads "cardCount" / "cards" too in case they are).
 class FollowedUser {
-  const FollowedUser({required this.user, this.cardCount = 0, this.followedAt});
+  const FollowedUser({
+    required this.user,
+    this.cardCount = 0,
+    this.followedAt,
+    this.cards = const [],
+  });
 
   final CirclePerson user;
   final int cardCount;
   final DateTime? followedAt;
+  final List<CreditCard> cards; // their cards, when the API sends them
 
   factory FollowedUser.fromJson(Map<String, dynamic> json) => FollowedUser(
     user: CirclePerson.fromJson(_map(json['user'])),
-    cardCount: json['cardCount'] != null
+    cardCount: json['sharedCardCount'] != null
+        ? JsonUtils.toInt(json['sharedCardCount'])
+        : json['cardCount'] != null
         ? JsonUtils.toInt(json['cardCount'])
         : ((json['cards'] as List?)?.length ?? 0),
     followedAt: _date(json['followedAt']),
+    cards: [
+      for (final c in ((json['cards'] as List?) ?? const []).whereType<Map>())
+        if (c['name'] != null) CreditCard.fromJson(c.cast<String, dynamic>()),
+    ],
+  );
+}
+
+/// GET /me/followers/{userId}/sharing: which of the user's cards one
+/// follower sees.
+/// TODO: confirm the response with the backend. Read leniently:
+/// data: { "cards": [{ "cardId": 158, "shared": true }], "newCardPolicy" }
+/// (or "data" instead of "cards", or "cardIds": [158]).
+class FollowerSharing {
+  const FollowerSharing({this.cardIds = const [], this.newCardPolicy});
+
+  final List<String> cardIds; // shared wallet card ids
+  final String? newCardPolicy;
+
+  factory FollowerSharing.fromJson(Map<String, dynamic> data) {
+    final ids = data['cardIds'] ?? data['sharedCardIds'];
+    final items = (data['cards'] ?? data['data']) as List?;
+    return FollowerSharing(
+      cardIds: ids is List
+          ? [for (final id in ids) '$id']
+          : [
+              for (final c in (items ?? const []).whereType<Map>())
+                if (c['shared'] != false && _cardIdOf(c) != null) _cardIdOf(c)!,
+            ],
+      newCardPolicy: JsonUtils.toStr(data['newCardPolicy']),
+    );
+  }
+
+  static String? _cardIdOf(Map c) {
+    final id = c['cardId'] ?? (c['card'] is Map ? c['card']['id'] : c['id']);
+    return id?.toString();
+  }
+}
+
+/// GET / PUT /me/cards/{cardId}/audience item: a follower and whether they
+/// see this card.
+/// { "user": { id, username, name, photoUrl }, "shared": true,
+///   "newCardPolicy": "ask" }
+class CardAudienceMember {
+  const CardAudienceMember({
+    required this.user,
+    this.shared = false,
+    this.newCardPolicy,
+  });
+
+  final CirclePerson user;
+  final bool shared;
+  final String? newCardPolicy;
+
+  factory CardAudienceMember.fromJson(Map<String, dynamic> json) =>
+      CardAudienceMember(
+        user: CirclePerson.fromJson(_map(json['user'])),
+        shared: json['shared'] == true,
+        newCardPolicy: JsonUtils.toStr(json['newCardPolicy']),
+      );
+}
+
+/// GET /me/blocks item.
+/// TODO: confirm the shape with the backend; reads { "user": {...},
+/// "blockedAt" } or a bare user object.
+class BlockedUser {
+  const BlockedUser({required this.user, this.blockedAt});
+
+  final CirclePerson user;
+  final DateTime? blockedAt;
+
+  factory BlockedUser.fromJson(Map<String, dynamic> json) => BlockedUser(
+    user: CirclePerson.fromJson(
+      json['user'] is Map ? _map(json['user']) : json,
+    ),
+    blockedAt: _date(json['blockedAt'] ?? json['createdAt']),
   );
 }
 

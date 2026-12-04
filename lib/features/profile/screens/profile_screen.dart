@@ -12,7 +12,10 @@ import '../../../shared/profile_photo.dart' show ProfilePhoto;
 import '../../auth/models/user_model.dart';
 import '../../auth/provider/auth_provider.dart';
 import '../../auth/provider/profile_photo_provider.dart';
+import '../../circle/domain/repo/invite_repo.dart';
+import '../../circle/provider/invite_actions.dart';
 import '../../config/provider/config_provider.dart';
+import '../../../core/utils/message_utils.dart' show MessageUtils;
 
 /// Figma "15 · Profile". Opened from the avatar in the dashboard header.
 /// No variables here: values come from authProvider / profilePhotoProvider.
@@ -67,9 +70,14 @@ class ProfileScreen extends ConsumerWidget {
                   onTap: () {},
                 ),
                 _MenuItem(
+                  icon: Icons.block,
+                  label: AppStrings.blockedPeople,
+                  onTap: () => context.push('/blocked'),
+                ),
+                _MenuItem(
                   icon: Icons.person_add_alt_1,
                   label: AppStrings.inviteFriends,
-                  onTap: () {},
+                  onTap: () => _invite(ref),
                 ),
                 _MenuItem(
                   icon: Icons.balance,
@@ -717,4 +725,10 @@ class _SheetOption extends StatelessWidget {
       ),
     );
   }
+}
+
+/// "Invite friends": WhatsApp with the user's invite (GET /me/invite).
+Future<void> _invite(WidgetRef ref) async {
+  final error = await sendInviteOnWhatsApp(ref.read(inviteRepoProvider));
+  if (error != null) MessageUtils().showErrorMessage(error);
 }

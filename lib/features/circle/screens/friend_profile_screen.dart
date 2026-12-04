@@ -9,7 +9,8 @@ import '../../../app/app_strings.dart' show AppStrings;
 import '../../../core/utils/message_utils.dart' show MessageUtils;
 import '../../../shared/card_art.dart' show CardArt;
 import '../../../shared/confirm_dialog.dart' show showConfirmDialog;
-import '../../../shared/page_header.dart' show PageHeader;
+import '../../../shared/action_sheet.dart';
+import '../../../shared/page_header.dart' show HeaderIconButton, PageHeader;
 import '../../cards/models/credit_card.dart';
 import '../../cards/provider/cards_provider.dart';
 import '../domain/repo/follow_repo.dart';
@@ -56,6 +57,42 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
     context.pop();
   }
 
+  /// "⋯" -> Block.
+  Future<void> _menu(CircleFriend friend) async {
+    final action = await showActionSheet<bool>(
+      context,
+      title: friend.name,
+      actions: const [
+        SheetAction(
+          value: true,
+          label: AppStrings.block,
+          icon: Icons.block_rounded,
+          isDestructive: true,
+        ),
+      ],
+    );
+    if (action != true || !mounted) return;
+    final ok = await showConfirmDialog(
+      context,
+      title: AppStrings.blockTitle,
+      message: AppStrings.blockBody,
+      confirmLabel: AppStrings.block,
+      icon: Icons.block_rounded,
+    );
+    if (!ok || !mounted) return;
+    setState(() => _unfollowing = true);
+    final result = await ref.read(followRepoProvider).block(friend.id);
+    if (!mounted) return;
+    setState(() => _unfollowing = false);
+    if (result.isRight) {
+      MessageUtils().showErrorMessage(result.getRight().message);
+      return;
+    }
+    MessageUtils().showSuccessMessage(AppStrings.userBlocked);
+    ref.read(circleProvider.notifier).refreshSoon();
+    context.pop();
+  }
+
   /// The card's apply link, else a web search for it.
   /// TODO: drop the search once the API sends "applyUrl" for every card.
   Future<void> _apply(CreditCard card) async {
@@ -91,7 +128,14 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
                   32,
                 ),
                 children: [
-                  PageHeader(title: AppStrings.profile, onBack: context.pop),
+                  PageHeader(
+                    title: AppStrings.profile,
+                    onBack: context.pop,
+                    trailing: HeaderIconButton(
+                      icon: Icons.more_horiz_rounded,
+                      onTap: () => _menu(friend),
+                    ),
+                  ),
                   const SizedBox(height: 20),
                   _Header(friend: friend),
                   const SizedBox(height: 18),

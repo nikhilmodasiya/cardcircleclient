@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/app_colors.dart' show AppColors;
 import '../../../app/app_dimens.dart' show AppDimens;
 import '../../../app/app_strings.dart' show AppStrings;
+import '../../../shared/action_sheet.dart';
 import '../../../shared/confirm_dialog.dart' show showConfirmDialog;
 import '../../../shared/list_group.dart' show ListGroup, SectionLabel;
 import '../../../shared/page_header.dart' show PageHeader;
@@ -72,15 +73,100 @@ class _YourPeopleScreenState extends ConsumerState<YourPeopleScreen> {
     if (follower != null) await _changeShared(follower);
   }
 
+  /// GET what they see now, then the picker, then PUT.
   Future<void> _changeShared(Follower f) async {
+    final picked = await _notifier.loadSharing(f) ?? f.sharedCardIds;
+    if (!mounted) return;
     final choice = await showShareCardsSheet(
       context,
       person: f.user,
       cards: _myCards,
       approving: false,
-      picked: f.sharedCardIds,
+      picked: picked,
     );
     if (choice != null) await _notifier.updateSharedCards(f, choice.cardIds);
+  }
+
+  /// Tap a follower: change what they see, remove them, block them.
+  Future<void> _followerMenu(Follower f) async {
+    final action = await showActionSheet<_PersonAction>(
+      context,
+      title: f.user.displayName,
+      actions: [
+        SheetAction(
+          value: _PersonAction.changeCards,
+          label:
+              '${AppStrings.changeWhatSees}${f.user.firstName}'
+              '${AppStrings.sees}',
+          icon: Icons.visibility_outlined,
+        ),
+        const SheetAction(
+          value: _PersonAction.remove,
+          label: AppStrings.removeFollower,
+          icon: Icons.person_remove_outlined,
+          isDestructive: true,
+        ),
+        const SheetAction(
+          value: _PersonAction.block,
+          label: AppStrings.block,
+          icon: Icons.block_rounded,
+          isDestructive: true,
+        ),
+      ],
+    );
+    if (!mounted) return;
+    switch (action) {
+      case _PersonAction.changeCards:
+        await _changeShared(f);
+      case _PersonAction.remove:
+        final ok = await showConfirmDialog(
+          context,
+          title: AppStrings.removeFollowerTitle,
+          message: AppStrings.removeFollowerBody,
+          confirmLabel: AppStrings.remove,
+          icon: Icons.person_remove_outlined,
+        );
+        if (ok) await _notifier.removeFollower(f.user.id);
+      case _PersonAction.block:
+        await _confirmBlock(f.user.id);
+      case _PersonAction.unfollow:
+      case null:
+    }
+  }
+
+  /// Tap someone the user follows: unfollow or block.
+  Future<void> _followingMenu(FollowedUser f) async {
+    final action = await showActionSheet<_PersonAction>(
+      context,
+      title: f.user.displayName,
+      actions: const [
+        SheetAction(
+          value: _PersonAction.unfollow,
+          label: AppStrings.unfollow,
+          icon: Icons.person_remove_outlined,
+        ),
+        SheetAction(
+          value: _PersonAction.block,
+          label: AppStrings.block,
+          icon: Icons.block_rounded,
+          isDestructive: true,
+        ),
+      ],
+    );
+    if (!mounted) return;
+    if (action == _PersonAction.unfollow) await _unfollow(f);
+    if (action == _PersonAction.block) await _confirmBlock(f.user.id);
+  }
+
+  Future<void> _confirmBlock(String userId) async {
+    final ok = await showConfirmDialog(
+      context,
+      title: AppStrings.blockTitle,
+      message: AppStrings.blockBody,
+      confirmLabel: AppStrings.block,
+      icon: Icons.block_rounded,
+    );
+    if (ok) await _notifier.block(userId);
   }
 
   Future<void> _unfollow(FollowedUser f) async {
@@ -275,6 +361,7 @@ class _YourPeopleScreenState extends ConsumerState<YourPeopleScreen> {
     final user = f.user;
     return _PersonTile(
       key: ValueKey('fol-${user.id}'),
+      onTap: () => _followerMenu(f),
       person: user,
       subtitle: _subtitle(user),
       trailing: [
@@ -313,14 +400,20 @@ class _YourPeopleScreenState extends ConsumerState<YourPeopleScreen> {
 
     return [
       if (sent.isNotEmpty) ...[
-        const SectionLabel(AppStrings.requestsYouSent),
+        SectionLabel(
+          AppStrings.requestsYouSent,
+          trailing: '${sent.length} ${AppStrings.waiting}',
+        ),
         ListGroup(
           children: [
             for (final r in sent)
               _PersonTile(
                 key: ValueKey('sent-${r.user.id}'),
                 person: r.user,
-                subtitle: _subtitle(r.user),
+                subtitle: [
+                  if (r.user.username != null) '@${r.user.username}',
+                  AppStrings.waitingForApproval,
+                ].join(' · '),
                 trailing: [
                   if (state.busy.contains(r.user.id))
                     const _Spinner()
@@ -334,6 +427,7 @@ class _YourPeopleScreenState extends ConsumerState<YourPeopleScreen> {
               ),
           ],
         ),
+        const _Hint(AppStrings.sentHint),
         const SizedBox(height: 22),
         const SectionLabel(AppStrings.peopleYouFollow),
       ],
@@ -345,6 +439,7 @@ class _YourPeopleScreenState extends ConsumerState<YourPeopleScreen> {
             for (final f in following.items)
               _PersonTile(
                 key: ValueKey('fing-${f.user.id}'),
+                onTap: () => _followingMenu(f),
                 person: f.user,
                 subtitle: _subtitle(f.user, cards: f.cardCount),
                 trailing: [
@@ -384,16 +479,18 @@ class _PersonTile extends StatelessWidget {
     required this.subtitle,
     required this.trailing,
     this.faded = false,
+    this.onTap,
   });
 
   final CirclePerson person;
   final String subtitle;
   final List<Widget> trailing;
   final bool faded; // declined request
+  final VoidCallback? onTap; // row menu (remove, block ...)
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    final row = Padding(
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       child: Row(
         children: [
@@ -438,10 +535,14 @@ class _PersonTile extends StatelessWidget {
         ],
       ),
     );
+    return onTap == null ? row : InkWell(onTap: onTap, child: row);
   }
 }
 
-/// Green "👁 1/2": cards this follower sees / all the user's cards.
+enum _PersonAction { changeCards, remove, unfollow, block }
+
+/// "👁 1/2": cards this follower sees / all the user's cards.
+/// Green when they see some, grey when none.
 class _EyeChip extends StatelessWidget {
   const _EyeChip({
     required this.shared,
@@ -455,8 +556,10 @@ class _EyeChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final on = shared > 0;
+    final fg = on ? AppColors.success : AppColors.textHint;
     return Material(
-      color: AppColors.successTint,
+      color: on ? AppColors.successTint : AppColors.surfaceMuted,
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
@@ -468,16 +571,16 @@ class _EyeChip extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
-                Icons.visibility_outlined,
+              Icon(
+                on ? Icons.visibility_outlined : Icons.visibility_off_outlined,
                 size: 15,
-                color: AppColors.success,
+                color: fg,
               ),
               const SizedBox(width: 6),
               Text(
                 '$shared/$total',
-                style: const TextStyle(
-                  color: AppColors.success,
+                style: TextStyle(
+                  color: fg,
                   fontSize: 14,
                   fontWeight: FontWeight.w800,
                 ),

@@ -6,6 +6,7 @@ import '../../../app/app_colors.dart' show AppColors;
 import '../../../app/app_dimens.dart' show AppDimens;
 import '../../../app/app_strings.dart' show AppStrings;
 import '../../../shared/card_art.dart' show CardArt;
+import '../../circle/widgets/card_audience_sheet.dart';
 import '../../../shared/confirm_dialog.dart' show showConfirmDialog;
 import '../../../shared/custom_button.dart' show CustomButton;
 import '../models/credit_card.dart';
@@ -57,9 +58,18 @@ class _CardsScreenState extends ConsumerState<CardsScreen> {
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppDimens.screenPadding,
                   ),
-                  child: _CardDetails(
-                    card: cards[index],
-                    onRemove: () => _remove(cards[index]),
+                  child: Column(
+                    children: [
+                      _CardDetails(
+                        card: cards[index],
+                        onRemove: () => _remove(cards[index]),
+                      ),
+                      const SizedBox(height: 12),
+                      _WhoSeesButton(
+                        onTap: () =>
+                            showCardAudienceSheet(context, cards[index]),
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -311,6 +321,52 @@ class _CardDetails extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// "👁 Who sees this card ›" under the card details.
+class _WhoSeesButton extends StatelessWidget {
+  const _WhoSeesButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: const BorderSide(color: AppColors.borderColor),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: onTap,
+        child: const Padding(
+          padding: EdgeInsets.fromLTRB(16, 14, 12, 14),
+          child: Row(
+            children: [
+              Icon(
+                Icons.visibility_outlined,
+                size: 20,
+                color: AppColors.primaryColor,
+              ),
+              SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  AppStrings.whoSeesThisCard,
+                  style: TextStyle(
+                    color: AppColors.textHeading,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              Icon(Icons.chevron_right_rounded, color: AppColors.textHint),
+            ],
+          ),
+        ),
       ),
     );
   }

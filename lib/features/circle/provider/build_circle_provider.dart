@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/app_constants.dart' show AppConstants;
 import '../../../app/app_strings.dart' show AppStrings;
@@ -11,6 +10,8 @@ import '../../home/provider/journey_provider.dart';
 import '../domain/repo/circle_repo.dart';
 import '../domain/repo/contacts_repo.dart';
 import '../domain/repo/follow_repo.dart';
+import '../domain/repo/invite_repo.dart';
+import 'invite_actions.dart';
 import '../domain/services/contacts_service.dart';
 import '../models/circle_person.dart';
 import 'circle_provider.dart';
@@ -203,21 +204,24 @@ class BuildCircleNotifier extends Notifier<BuildCircleState> {
     _searchDebounce = Timer(AppConstants.searchDebounce, () async {
       final result = await _repo.searchUsers(query.trim());
       if (!ref.mounted || state.query != query) return; // user kept typing
+      // Synced contacts that match (on the app first), after API users.
+      List<CirclePerson> contactsExcept(Set<String> ids) => [
+        for (final p in [...state.onApp, ...state.notOnApp])
+          if (p.matches(query) && !ids.contains(p.id)) p,
+      ];
       result.fold(
         (users) {
           final ids = users.map((u) => u.id).toSet();
-          final contacts = state.notOnApp.where(
-            (p) => p.matches(query) && !ids.contains(p.id),
-          );
           state = state.copyWith(
-            results: [...users, ...contacts],
+            results: [...users, ...contactsExcept(ids)],
             isSearching: false,
           );
           _takeStatuses(users);
         },
         (e) {
-          state = state.copyWith(results: [], isSearching: false);
-          _messages.showErrorMessage(e.message);
+          final local = contactsExcept(const {});
+          state = state.copyWith(results: local, isSearching: false);
+          if (local.isEmpty) _messages.showErrorMessage(e.message);
         },
       );
     });
@@ -269,25 +273,15 @@ class BuildCircleNotifier extends Notifier<BuildCircleState> {
     state = state.copyWith(requested: requested);
   }
 
-  /// Opens WhatsApp with the invite link (to one contact, or anyone).
+  /// Opens WhatsApp with the invite (to one contact, or anyone).
   Future<void> invite([CirclePerson? person]) async {
-    final link = await _repo.getInviteLink();
-    if (!ref.mounted) return;
-    if (link.isRight) {
-      _messages.showErrorMessage(link.getRight().message);
-      return;
-    }
-    final text = Uri.encodeComponent(
-      '${AppStrings.inviteMessage}${link.getLeft()}',
+    final error = await sendInviteOnWhatsApp(
+      ref.read(inviteRepoProvider),
+      phone: person?.phone,
     );
-    final phone = person?.phone?.replaceAll(RegExp(r'\D'), '') ?? '';
-    final uri = Uri.parse('https://wa.me/$phone?text=$text');
-    var ok = false;
-    try {
-      ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } catch (_) {}
-    if (!ok) {
-      _messages.showErrorMessage(AppStrings.cannotOpenLink);
+    if (!ref.mounted) return;
+    if (error != null) {
+      _messages.showErrorMessage(error);
       return;
     }
     if (!ref.mounted) return;

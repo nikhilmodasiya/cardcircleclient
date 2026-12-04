@@ -253,8 +253,6 @@ class AppStrings {
   static const String invited = 'Invited';
   static const String notOnCardCircleYet = 'Not on CardCircle yet';
   static const String swipeToEnter = 'Swipe to enter CardCircle';
-  static const String inviteMessage =
-      'Join me on CardCircle. We pick the best card at every bill: ';
   static const String contactsPermissionDenied =
       'Please allow contacts access in Settings to find your friends';
 
@@ -321,6 +319,37 @@ class AppStrings {
       ' of your cards. Card numbers are never shared.';
   static const String followRequestSent = 'Follow request sent';
 
+  // Remove follower / block
+  static const String removeFollower = 'Remove follower';
+  static const String removeFollowerTitle = 'Remove this follower?';
+  static const String removeFollowerBody =
+      "They will stop seeing your cards. They won't be told.";
+  static const String followerRemoved = 'Follower removed';
+  static const String block = 'Block';
+  static const String blockTitle = 'Block this person?';
+  static const String blockBody =
+      "You won't see each other's cards and they can't follow you or find "
+      'you. You can unblock them later in Profile.';
+  static const String userBlocked = 'Blocked';
+  static const String blockedPeople = 'Blocked people';
+  static const String unblock = 'Unblock';
+  static const String userUnblocked = 'Unblocked';
+  static const String noBlockedPeople = "You haven't blocked anyone.";
+
+  // Who sees this card (card audience)
+  static const String whoSeesThisCard = 'Who sees this card';
+  static const String whoSeesThisCardBody =
+      'Pick the followers who can see this card. Card numbers are never '
+      'shared.';
+  static const String followersSee = 'followers see it'; // "3 of 5 ..."
+  static const String noFollowersYetToShare =
+      'No one follows you yet. When someone does, you can choose here if '
+      'they see this card.';
+  static const String cardAudienceUpdated = 'Updated who sees this card';
+  static const String selectAll = 'Select all';
+  static const String clearAll = 'Clear all';
+  static const String retry = 'Retry';
+
   // Friend profile
   static const String inCommon = 'in common'; // "2 in common"
   static const String possessiveCards = "'s cards"; // "Riya's cards"
@@ -332,11 +361,37 @@ class AppStrings {
   static const String tabFriends = 'Friends';
   static const String youToo = 'You too';
   static const String noFriendsInCircle =
-      'No one in your circle yet. Tap + to add friends.';
+      'No one in your circle yet. Add people to follow from the top right.';
   static const String noCardsInCircle =
       'Your friends have not shared any cards yet.';
   static const String nothingMatches = 'Nothing matches your search';
   static const String noCardsShared = 'No cards shared with you yet.';
+  static const String addPeople = 'Add people';
+  static const String addPeopleSubtitle =
+      'Follow friends from your contacts, or find them by username or phone number.';
+  static const String groups = 'Groups';
+  static const String newGroup = 'New group';
+  static const String groupName = 'Group name';
+  static const String groupNameHint = 'e.g. Office lunch';
+  static const String members = 'Members';
+  static const String pickTwoPeople = 'Pick at least 2 people';
+  static const String nameTheGroup = 'Name the group';
+  static const String groupCreated = 'Group created';
+  static const String personOne = 'person';
+  static const String personMany = 'people';
+  static const String noMembers = 'No one in this group yet.';
+  static const String notFollowingMembers =
+      'You need to follow these people to add them: ';
+  static const String followsYou = 'Follows you';
+  static const String followBackToAdd = 'Follow back to add';
+  static const String noFriendsForGroup =
+      'Follow at least 2 people to make a group.';
+
+  // Your people > Following (sent requests)
+  static const String waitingForApproval = 'Waiting for approval';
+  static const String sentHint =
+      'They move to Following once they approve. '
+      'You see their cards after that.';
 
   // Force update
   static const String updateRequired = 'Update required';

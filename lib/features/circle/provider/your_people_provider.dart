@@ -262,6 +262,73 @@ class YourPeopleNotifier extends Notifier<YourPeopleState> {
 
   // ---------------- Followers ----------------
 
+  /// GET what [follower] sees now (for the sheet). Falls back to the list's
+  /// value when the call fails. null while another call runs for them.
+  Future<List<String>?> loadSharing(Follower follower) async {
+    final id = follower.user.id;
+    if (state.busy.contains(id)) return null;
+    state = state.copyWith(busy: {...state.busy, id});
+    final result = await _repo.getSharing(id);
+    if (!ref.mounted) return null;
+    state = state.copyWith(busy: {...state.busy}..remove(id));
+    return result.fold(
+      (sharing) {
+        _updateFollower(id, (f) => f.withSharedCards(sharing.cardIds));
+        return sharing.cardIds;
+      },
+      (e) {
+        _messages.showErrorMessage(e.message);
+        return null;
+      },
+    );
+  }
+
+  /// DELETE /me/followers/{id}: they stop following (and seeing cards).
+  Future<bool> removeFollower(String userId) async {
+    final ok = await _run(userId, () => _repo.removeFollower(userId));
+    if (!ok) return false;
+    state = state.copyWith(followers: _dropFollower(state.followers, userId));
+    _messages.showSuccessMessage(AppStrings.followerRemoved);
+    return true;
+  }
+
+  /// POST /users/{id}/block: gone from every list here.
+  Future<bool> block(String userId) async {
+    _timers.remove(userId)?.cancel();
+    final ok = await _run(userId, () => _repo.block(userId));
+    if (!ok) return false;
+    final following = state.following;
+    state = state.copyWith(
+      followers: _dropFollower(state.followers, userId),
+      following: following.copyWith(
+        items: following.items.where((f) => f.user.id != userId).toList(),
+        total:
+            following.total == null ||
+                following.items.length ==
+                    following.items.where((f) => f.user.id != userId).length
+            ? following.total
+            : following.total! - 1,
+      ),
+      requests: _without(state.requests, userId),
+      sent: _without(state.sent, userId),
+      declined: {...state.declined}..remove(userId),
+    );
+    _messages.showSuccessMessage(AppStrings.userBlocked);
+    return true;
+  }
+
+  static PagedList<Follower> _dropFollower(
+    PagedList<Follower> list,
+    String userId,
+  ) {
+    final items = list.items.where((f) => f.user.id != userId).toList();
+    final removed = items.length != list.items.length;
+    return list.copyWith(
+      items: items,
+      total: list.total == null || !removed ? list.total : list.total! - 1,
+    );
+  }
+
   /// Change which cards [follower] sees.
   Future<void> updateSharedCards(Follower follower, List<String> ids) async {
     final id = follower.user.id;

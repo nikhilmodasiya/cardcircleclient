@@ -1,5 +1,6 @@
 import 'dart:async' show Timer;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -75,7 +76,9 @@ class AuthState {
 /// you write      `state = state.copyWith(isLoading: true);`
 class AuthNotifier extends Notifier<AuthState> {
   // Controllers live here, not in the screen.
-  final mobileController = TextEditingController();
+  final mobileController = kDebugMode
+      ? TextEditingController(text: '9999999999')
+      : TextEditingController();
   final otpController = TextEditingController();
   Timer? _resendTimer;
 

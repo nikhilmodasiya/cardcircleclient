@@ -117,6 +117,9 @@ class CircleFriend {
     required this.cards,
     this.username,
     this.photoUrl,
+    this.youFollow = true,
+    this.followsYou = false,
+    this.cardCount,
     this._color,
   });
 
@@ -125,6 +128,12 @@ class CircleFriend {
   final String? username;
   final String? photoUrl;
   final List<CreditCard> cards; // cards they share with the circle
+  final bool youFollow; // the user follows them (can add them to a group)
+  final bool followsYou; // they follow the user
+  final int? cardCount; // from the API when [cards] isn't sent
+
+  /// Cards to show as "N cards".
+  int get shownCardCount => cards.isNotEmpty ? cards.length : (cardCount ?? 0);
   final Color? _color;
 
   Color get color => _color ?? avatarColorFor(id);

@@ -7,7 +7,8 @@ import '../../models/circle_person.dart';
 import '../../models/follow.dart';
 import '../services/follow_service.dart';
 
-/// REPO for following people and answering follow requests. Never throws.
+/// REPO for following, follow requests, followers (and what they see),
+/// card audiences and blocks. Never throws.
 abstract class FollowRepo {
   /// Ask to follow. Returns the new status (usually [FollowStatus.requested]).
   Future<Either<FollowStatus, ApiError>> follow(String userId);
@@ -30,12 +31,34 @@ abstract class FollowRepo {
 
   Future<Either<bool, ApiError>> decline(String userId);
 
+  Future<Either<bool, ApiError>> removeFollower(String userId);
+
+  /// Which of the user's cards one follower sees.
+  Future<Either<FollowerSharing, ApiError>> getSharing(String userId);
+
   /// Change which of the user's cards a follower sees.
   Future<Either<bool, ApiError>> updateSharedCards(
     String userId, {
     required List<String> cardIds,
     String newCardPolicy = NewCardPolicy.ask,
   });
+
+  /// Followers, each with whether they see card [cardId].
+  Future<Either<List<CardAudienceMember>, ApiError>> getCardAudience(
+    String cardId,
+  );
+
+  /// Exactly [userIds] see card [cardId]. Returns the new audience.
+  Future<Either<List<CardAudienceMember>, ApiError>> setCardAudience(
+    String cardId,
+    List<String> userIds,
+  );
+
+  Future<Either<bool, ApiError>> block(String userId);
+
+  Future<Either<bool, ApiError>> unblock(String userId);
+
+  Future<Either<FollowPage<BlockedUser>, ApiError>> getBlocks({String? cursor});
 
   Future<Either<FollowPage<Follower>, ApiError>> getFollowers({String? cursor});
 
@@ -86,17 +109,58 @@ class ApiFollowRepo implements FollowRepo {
       apiCall(() => _service.decline(userId), (_) => true);
 
   @override
+  Future<Either<bool, ApiError>> removeFollower(String userId) =>
+      apiCall(() => _service.removeFollower(userId), (_) => true);
+
+  @override
+  Future<Either<FollowerSharing, ApiError>> getSharing(String userId) =>
+      apiCall(
+        () => _service.getSharing(userId),
+        (json) => FollowerSharing.fromJson(dataOf(json)),
+      );
+
+  @override
   Future<Either<bool, ApiError>> updateSharedCards(
     String userId, {
     required List<String> cardIds,
     String newCardPolicy = NewCardPolicy.ask,
   }) => apiCall(
-    () => _service.updateSharedCards(
+    () => _service.putSharing(
       userId,
       cardIds: _intIds(cardIds),
       newCardPolicy: newCardPolicy,
     ),
     (_) => true,
+  );
+
+  @override
+  Future<Either<List<CardAudienceMember>, ApiError>> getCardAudience(
+    String cardId,
+  ) => apiCall(() => _service.getCardAudience(cardId), _audience);
+
+  @override
+  Future<Either<List<CardAudienceMember>, ApiError>> setCardAudience(
+    String cardId,
+    List<String> userIds,
+  ) => apiCall(() => _service.putCardAudience(cardId, userIds), _audience);
+
+  static List<CardAudienceMember> _audience(Map<String, dynamic> json) =>
+      listOf(dataOf(json), 'data').map(CardAudienceMember.fromJson).toList();
+
+  @override
+  Future<Either<bool, ApiError>> block(String userId) =>
+      apiCall(() => _service.block(userId), (_) => true);
+
+  @override
+  Future<Either<bool, ApiError>> unblock(String userId) =>
+      apiCall(() => _service.unblock(userId), (_) => true);
+
+  @override
+  Future<Either<FollowPage<BlockedUser>, ApiError>> getBlocks({
+    String? cursor,
+  }) => apiCall(
+    () => _service.getBlocks(cursor: cursor),
+    (json) => FollowPage.fromJson(dataOf(json), BlockedUser.fromJson),
   );
 
   @override

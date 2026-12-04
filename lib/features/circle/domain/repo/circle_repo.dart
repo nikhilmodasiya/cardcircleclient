@@ -4,6 +4,7 @@ import '../../../../app/app_constants.dart' show AppConstants;
 import '../../../../core/error/api_error.dart';
 import '../../../../core/network/api_call.dart';
 import '../../../../core/utils/either.dart';
+import '../../../auth/provider/auth_provider.dart';
 import '../../data/mock_circle_repo.dart';
 import '../../models/circle_person.dart';
 import '../services/circle_service.dart';
@@ -15,8 +16,8 @@ import '../services/circle_service.dart';
 /// - [ApiCircleRepo]  real API (via [CircleService])
 /// - [MockCircleRepo] in-memory data until the API is ready
 /// Switch with AppConstants.mockCircleApi.
-/// "Sync contacts" is in ContactsRepo, follow / requests in FollowRepo
-/// (both real API).
+/// "Sync contacts" is in ContactsRepo, follow / requests / blocks in
+/// FollowRepo, invite in InviteRepo, groups in GroupRepo (all real API).
 abstract class CircleRepo {
   /// "Username or phone number" search.
   Future<Either<List<CirclePerson>, ApiError>> searchUsers(String query);
@@ -26,9 +27,6 @@ abstract class CircleRepo {
 
   /// "Swipe to enter CardCircle".
   Future<Either<bool, ApiError>> completeSetup();
-
-  /// Link shared by "Invite with a link" / "Invite".
-  Future<Either<String, ApiError>> getInviteLink();
 }
 
 class ApiCircleRepo implements CircleRepo {
@@ -39,8 +37,14 @@ class ApiCircleRepo implements CircleRepo {
   Future<Either<List<CirclePerson>, ApiError>> searchUsers(String query) =>
       apiCall(
         () => _service.searchUsers(query),
-        (json) =>
-            listOf(dataOf(json), 'users').map(CirclePerson.fromJson).toList(),
+        // data: { "users": [...] } or { "data": [...] }
+        (json) {
+          final data = dataOf(json);
+          final list = data['users'] is List
+              ? listOf(data, 'users')
+              : listOf(data, 'data');
+          return list.map(CirclePerson.fromJson).toList();
+        },
       );
 
   @override
@@ -52,15 +56,14 @@ class ApiCircleRepo implements CircleRepo {
   @override
   Future<Either<bool, ApiError>> completeSetup() =>
       apiCall(_service.completeSetup, (_) => true);
-
-  @override
-  Future<Either<String, ApiError>> getInviteLink() => apiCall(
-    _service.getInviteLink,
-    (json) => dataOf(json)['url']?.toString() ?? '',
-  );
 }
 
 final circleRepoProvider = Provider<CircleRepo>((ref) {
-  if (AppConstants.mockCircleApi) return MockCircleRepo();
+  if (AppConstants.mockCircleApi) {
+    // The mock keeps "set up" in memory: a fresh one per signed-in user, so
+    // the next account after a logout doesn't inherit step 2 as done.
+    ref.watch(authProvider.select((s) => s.user?.id));
+    return MockCircleRepo(api: ApiCircleRepo(ref.read(circleServiceProvider)));
+  }
   return ApiCircleRepo(ref.read(circleServiceProvider));
 });

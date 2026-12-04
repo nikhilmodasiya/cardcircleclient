@@ -26,9 +26,23 @@ class ApiEndpoints {
   static String declineFollowRequest(String userId) =>
       '/me/follow-requests/$userId/decline'; // POST
   static const String followers = '/me/followers'; // GET ?limit=&cursor=
-  // TODO: confirm with the backend.
-  static String followerCards(String userId) =>
-      '/me/followers/$userId/cards'; // PUT { cardIds, newCardPolicy }
+  static String follower(String userId) =>
+      '/me/followers/$userId'; // DELETE remove a follower
+  static String followerSharing(String userId) =>
+      '/me/followers/$userId/sharing'; // GET / PUT which cards they see
+  static String cardAudience(String cardId) =>
+      '/me/cards/$cardId/audience'; // GET / PUT which followers see a card
+
+  // Blocks
+  static String block(String userId) => '/users/$userId/block'; // POST/DEL
+  static const String blocks = '/me/blocks'; // GET
+
+  // Groups (of people the user follows)
+  static const String groups = '/me/groups'; // GET list, POST create
+  static String group(String id) => '/me/groups/$id'; // GET with members
+
+  // Invite
+  static const String invite = '/me/invite'; // GET { code, link, message }
   static const String following = '/me/following'; // GET ?limit=&cursor=
 
   // Cards
@@ -48,7 +62,6 @@ class ApiEndpoints {
   static const String usersSearch = '/users/search'; // GET ?q=
   static const String circleSummary = '/circle/summary'; // GET
   static const String circleSetupDone = '/circle/setup-complete'; // POST
-  static const String inviteLink = '/invites/link'; // GET
 
   // Best card for the bill
   static const String bestCard = '/bill/best-card'; // GET ?q=

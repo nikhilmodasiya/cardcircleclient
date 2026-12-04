@@ -10,6 +10,7 @@ import '../features/cards/screens/add_cards_screen.dart';
 import '../features/circle/screens/build_circle_screen.dart';
 import '../features/circle/provider/your_people_provider.dart' show PeopleTab;
 import '../features/circle/models/circle_person.dart' show CircleFriend;
+import '../features/circle/screens/blocked_people_screen.dart';
 import '../features/circle/screens/friend_profile_screen.dart';
 import '../features/circle/screens/your_circle_screen.dart';
 import '../features/circle/screens/your_people_screen.dart';
@@ -82,7 +83,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/build-circle',
         builder: (_, _) => const BuildCircleScreen(),
       ),
+      // Same screen after setup: no steps / Skip / swipe.
+      GoRoute(
+        path: '/add-people',
+        builder: (_, _) => const BuildCircleScreen(isSetup: false),
+      ),
       GoRoute(path: '/circle', builder: (_, _) => const YourCircleScreen()),
+      GoRoute(path: '/blocked', builder: (_, _) => const BlockedPeopleScreen()),
       GoRoute(
         path: '/friend/:id',
         builder: (_, state) => FriendProfileScreen(

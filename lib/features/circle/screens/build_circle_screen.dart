@@ -6,6 +6,7 @@ import '../../../app/app_colors.dart' show AppColors;
 import '../../../app/app_dimens.dart' show AppDimens;
 import '../../../app/app_strings.dart' show AppStrings;
 import '../../../shared/list_group.dart';
+import '../../../shared/page_header.dart' show PageHeader;
 import '../../../shared/search_field.dart' show SearchField;
 import '../models/circle_person.dart';
 import '../provider/build_circle_provider.dart';
@@ -15,8 +16,14 @@ import '../widgets/swipe_to_enter.dart';
 
 /// Figma "Build your circle" (Home -> Step 2).
 /// States: before sync (Sync contacts) -> contacts list -> search results.
+///
+/// [isSetup] false ("Add people", route /add-people): opened after step 2 is
+/// done, e.g. from Your circle. Same lists, without the step header, Skip
+/// and "Swipe to enter". Contacts synced before are synced again on open.
 class BuildCircleScreen extends ConsumerWidget {
-  const BuildCircleScreen({super.key});
+  const BuildCircleScreen({super.key, this.isSetup = true});
+
+  final bool isSetup;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -49,21 +56,34 @@ class BuildCircleScreen extends ConsumerWidget {
             24,
           ),
           children: [
-            SetupHeader(
-              label: AppStrings.stepTwoOfTwo,
-              onBack: context.pop,
-              onSkip: () async {
-                final ok = await notifier.skip();
-                if (ok && context.mounted) context.pop();
-              },
-            ),
-            const SizedBox(height: 16),
-            const _StepBars(total: 2, done: 2),
-            const SizedBox(height: 24),
-            const SetupTitle(
-              title: AppStrings.buildYourCircle,
-              subtitle: AppStrings.buildCircleSubtitle,
-            ),
+            if (isSetup) ...[
+              SetupHeader(
+                label: AppStrings.stepTwoOfTwo,
+                onBack: context.pop,
+                onSkip: () async {
+                  final ok = await notifier.skip();
+                  if (ok && context.mounted) context.pop();
+                },
+              ),
+              const SizedBox(height: 16),
+              const _StepBars(total: 2, done: 2),
+              const SizedBox(height: 24),
+              const SetupTitle(
+                title: AppStrings.buildYourCircle,
+                subtitle: AppStrings.buildCircleSubtitle,
+              ),
+            ] else ...[
+              PageHeader(title: AppStrings.addPeople, onBack: context.pop),
+              const SizedBox(height: 12),
+              const Text(
+                AppStrings.addPeopleSubtitle,
+                style: TextStyle(
+                  color: AppColors.textPrimary,
+                  fontSize: 15,
+                  height: 1.4,
+                ),
+              ),
+            ],
             const SizedBox(height: 20),
             SearchField(
               hint: AppStrings.usernameOrPhone,
@@ -142,22 +162,24 @@ class BuildCircleScreen extends ConsumerWidget {
           ],
         ),
       ),
-      bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.fromLTRB(
-          AppDimens.screenPadding,
-          8,
-          AppDimens.screenPadding,
-          16,
-        ),
-        child: SwipeToEnter(
-          label: AppStrings.swipeToEnter,
-          onDone: () async {
-            final ok = await notifier.enter();
-            if (ok && context.mounted) context.pop();
-            return ok;
-          },
-        ),
-      ),
+      bottomNavigationBar: !isSetup
+          ? null
+          : SafeArea(
+              minimum: const EdgeInsets.fromLTRB(
+                AppDimens.screenPadding,
+                8,
+                AppDimens.screenPadding,
+                16,
+              ),
+              child: SwipeToEnter(
+                label: AppStrings.swipeToEnter,
+                onDone: () async {
+                  final ok = await notifier.enter();
+                  if (ok && context.mounted) context.pop();
+                  return ok;
+                },
+              ),
+            ),
     );
   }
 }

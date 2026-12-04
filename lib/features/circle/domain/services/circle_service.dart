@@ -29,12 +29,6 @@ class CircleService {
     final response = await _dio.post(ApiEndpoints.circleSetupDone);
     return response.data as Map<String, dynamic>;
   }
-
-  /// -> data: { "url": "https://cardcircle.app/i/abc123" }
-  Future<Map<String, dynamic>> getInviteLink() async {
-    final response = await _dio.get(ApiEndpoints.inviteLink);
-    return response.data as Map<String, dynamic>;
-  }
 }
 
 final circleServiceProvider = Provider<CircleService>((ref) {

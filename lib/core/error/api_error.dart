@@ -6,11 +6,21 @@ import 'package:dio/dio.dart';
 /// { "success": false, "message": "...", "code": "OTP_EXPIRED",
 ///   "data": { "retryAfterSec": 10, "requestId": "..." } }
 class ApiError {
-  const ApiError(this.message, {this.code, this.retryAfterSec});
+  const ApiError(
+    this.message, {
+    this.code,
+    this.retryAfterSec,
+    this.userIds = const [],
+  });
 
   final String message;
   final String? code; // OTP_EXPIRED, OTP_RESEND_TOO_SOON, UNAUTHENTICATED...
   final int? retryAfterSec; // only for OTP_RESEND_TOO_SOON
+  /// The people the error is about, e.g. NOT_FOLLOWING (group members the
+  /// user doesn't follow).
+  final List<String> userIds;
+
+  static const String notFollowing = 'NOT_FOLLOWING';
 
   static const somethingWrong = ApiError(
     'Something went wrong. Please try again.',
@@ -26,6 +36,7 @@ class ApiError {
       json['message']?.toString() ?? somethingWrong.message,
       code: json['code']?.toString(),
       retryAfterSec: (data['retryAfterSec'] as num?)?.toInt(),
+      userIds: [for (final id in (data['userIds'] as List?) ?? const []) '$id'],
     );
   }
 

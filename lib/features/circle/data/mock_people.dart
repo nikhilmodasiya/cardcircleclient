@@ -122,6 +122,4 @@ class MockPeople {
       cards: [CardCatalog.atlas],
     ),
   ];
-
-  static const inviteLink = 'https://cardcircle.app/invite';
 }

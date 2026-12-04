@@ -10,6 +10,7 @@ import '../provider/journey_provider.dart';
 import '../widgets/all_set_banner.dart';
 import '../widgets/best_card_section.dart';
 import '../widgets/home_setup_view.dart';
+import '../widgets/home_skeleton.dart';
 import '../widgets/your_circle_card.dart';
 
 /// Home tab.
@@ -40,10 +41,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final user = ref.watch(authProvider.select((s) => s.user));
     final firstName = (user?.name ?? '').trim().split(' ').first;
 
-    // Don't flash the setup steps before we know what the user has.
-    if (home.isLoading) {
-      return const Center(child: CircularProgressIndicator());
-    }
+    // First load only: don't flash the setup steps before we know what the
+    // user has. Later reloads keep the last data on screen (no skeleton).
+    if (home.isLoading) return const HomeSkeleton();
 
     final bestCard = KeyedSubtree(
       key: _billKey,
@@ -59,7 +59,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         cardCount: home.cardCount,
         circleDone: home.hasCircle,
         onAddCards: () => _openSetup('/add-cards'),
-        onBuildCircle: () => _openSetup('/build-circle'),
+        onBuildCircle: () =>
+            _openSetup(home.hasCircle ? '/add-people' : '/build-circle'),
         footer: [
           if (home.hasCards) ...[const SizedBox(height: 28), bestCard],
         ],

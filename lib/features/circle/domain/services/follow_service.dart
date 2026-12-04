@@ -60,19 +60,68 @@ class FollowService {
     return _body(response);
   }
 
-  /// PUT /me/followers/{userId}/cards: change which cards a follower sees.
+  /// DELETE /me/followers/{userId}: remove a follower.
+  Future<Map<String, dynamic>> removeFollower(String userId) async {
+    final response = await _dio.delete(ApiEndpoints.follower(userId));
+    return _body(response);
+  }
+
+  /// GET /me/followers/{userId}/sharing: which cards one follower sees.
+  Future<Map<String, dynamic>> getSharing(String userId) async {
+    final response = await _dio.get(ApiEndpoints.followerSharing(userId));
+    return response.data as Map<String, dynamic>;
+  }
+
+  /// PUT /me/followers/{userId}/sharing
   /// body: { "cardIds": [158], "newCardPolicy": "ask" }
-  Future<Map<String, dynamic>> updateSharedCards(
+  /// TODO: confirm the body with the backend (same as accept for now).
+  Future<Map<String, dynamic>> putSharing(
     String userId, {
     required List<int> cardIds,
     required String newCardPolicy,
   }) async {
     final response = await _dio.put(
-      ApiEndpoints.followerCards(userId),
+      ApiEndpoints.followerSharing(userId),
       data: {'cardIds': cardIds, 'newCardPolicy': newCardPolicy},
     );
     return _body(response);
   }
+
+  /// GET /me/cards/{cardId}/audience
+  /// -> data: { "data": [{ user, shared, newCardPolicy }] }
+  Future<Map<String, dynamic>> getCardAudience(String cardId) async {
+    final response = await _dio.get(ApiEndpoints.cardAudience(cardId));
+    return response.data as Map<String, dynamic>;
+  }
+
+  /// PUT /me/cards/{cardId}/audience body: { "userIds": [...] }: exactly
+  /// these followers see the card. -> same shape as GET.
+  Future<Map<String, dynamic>> putCardAudience(
+    String cardId,
+    List<String> userIds,
+  ) async {
+    final response = await _dio.put(
+      ApiEndpoints.cardAudience(cardId),
+      data: {'userIds': userIds},
+    );
+    return response.data as Map<String, dynamic>;
+  }
+
+  /// POST /users/{id}/block
+  Future<Map<String, dynamic>> block(String userId) async {
+    final response = await _dio.post(ApiEndpoints.block(userId));
+    return _body(response);
+  }
+
+  /// DELETE /users/{id}/block
+  Future<Map<String, dynamic>> unblock(String userId) async {
+    final response = await _dio.delete(ApiEndpoints.block(userId));
+    return _body(response);
+  }
+
+  /// GET /me/blocks -> data: { "data": [BlockedUser], "nextCursor" }
+  Future<Map<String, dynamic>> getBlocks({int limit = 20, String? cursor}) =>
+      _page(ApiEndpoints.blocks, limit, cursor);
 
   /// GET /me/followers -> data: { "data": [Follower], "nextCursor" }
   Future<Map<String, dynamic>> getFollowers({int limit = 20, String? cursor}) =>

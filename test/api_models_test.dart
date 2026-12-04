@@ -5,6 +5,9 @@ import 'package:cardcircleclient/features/cards/models/gmail_import.dart';
 import 'package:cardcircleclient/features/circle/models/circle_card.dart';
 import 'package:cardcircleclient/features/circle/models/circle_person.dart';
 import 'package:cardcircleclient/features/circle/models/follow.dart';
+import 'package:cardcircleclient/features/circle/models/group.dart';
+import 'package:cardcircleclient/features/circle/models/invite.dart';
+import 'package:cardcircleclient/core/error/api_error.dart';
 import 'package:cardcircleclient/features/home/models/journey.dart';
 import 'package:cardcircleclient/features/home/models/store.dart';
 import 'package:flutter/material.dart' show Color;
@@ -391,5 +394,94 @@ void main() {
     expect(card.tags.map((t) => t.label), ['5% utilities', 'Most used']);
     expect(card.tags.last.tone, TagTone.orange);
     expect(card.tags.last.starred, isTrue);
+  });
+
+  test('Invite.fromJson: GET /me/invite data', () {
+    final invite = Invite.fromJson({
+      'code': 'YCMZQB4Q',
+      'link': 'https://cardcircle.app/i/YCMZQB4Q',
+      'message': 'Join me with my invite code YCMZQB4Q: https://cardcircle.app/i/YCMZQB4Q',
+    });
+    expect(invite.code, 'YCMZQB4Q');
+    expect(invite.message, contains(invite.link));
+  });
+
+  test('CardAudienceMember: GET /me/cards/{id}/audience item', () {
+    final m = CardAudienceMember.fromJson({
+      'user': {'id': 'e06e', 'username': 'jon', 'name': 'Jon Snow'},
+      'shared': true,
+      'newCardPolicy': 'ask',
+    });
+    expect(m.user.id, 'e06e');
+    expect(m.user.displayName, 'Jon Snow');
+    expect(m.shared, isTrue);
+  });
+
+  test('FollowerSharing reads cards / cardIds', () {
+    expect(
+      FollowerSharing.fromJson({
+        'cards': [
+          {'cardId': 158, 'shared': true},
+          {'cardId': 159, 'shared': false},
+        ],
+        'newCardPolicy': 'ask',
+      }).cardIds,
+      ['158'],
+    );
+    expect(
+      FollowerSharing.fromJson({
+        'cardIds': [1, 2],
+      }).cardIds,
+      ['1', '2'],
+    );
+  });
+
+  test('BlockedUser reads wrapped or bare user', () {
+    expect(
+      BlockedUser.fromJson({
+        'user': {'id': 'a', 'username': 'x'},
+      }).user.id,
+      'a',
+    );
+    expect(BlockedUser.fromJson({'id': 'b', 'username': 'y'}).user.id, 'b');
+  });
+
+  test('Groups: list item + detail', () {
+    final g = CircleGroup.fromJson({
+      'id': 'g1',
+      'name': 'Family',
+      'memberCount': 2,
+      'createdAt': '2026-12-01T10:00:00.000Z',
+    });
+    expect(g.memberCount, 2);
+    expect(g.createdAt, isNotNull);
+    final d = GroupDetail.fromJson({
+      'id': 'g1',
+      'name': 'Family',
+      'members': [
+        {
+          'user': {'id': 'u1', 'followStatus': 'accepted'},
+          'addedAt': 'string',
+          'sharedCardCount': 3,
+        },
+      ],
+    });
+    expect(d.group.memberCount, 1);
+    expect(d.members.single.sharedCardCount, 3);
+    expect(d.members.single.user.followStatus, FollowStatus.following);
+  });
+
+  test('ApiError NOT_FOLLOWING carries userIds', () {
+    final e = ApiError.fromJson({
+      'success': false,
+      'message': 'Groups can only have people you follow',
+      'code': 'NOT_FOLLOWING',
+      'data': {
+        'userIds': ['e06e'],
+        'requestId': 'r',
+      },
+    });
+    expect(e.code, ApiError.notFollowing);
+    expect(e.userIds, ['e06e']);
   });
 }
