@@ -31,6 +31,7 @@ class AppPalette {
   static const Color teal = Color(0xFF27C2A0);
   static const Color red = Color(0xFFF44336);
   static const Color redDeep = Color(0xFFD92D20);
+  static const Color redTint = Color(0xFFFDE5E3);
 
   // Tags
   static const Color orange = Color(0xFFD46A12);
@@ -94,6 +95,7 @@ class AppColors {
   static const Color reward = AppPalette.greenBright; // "6% back"
   static const Color error = AppPalette.red;
   static const Color destructiveText = AppPalette.redDeep; // "Decline request"
+  static const Color destructiveTint = AppPalette.redTint; // red icon tiles
 
   // ---------------- Tags (card perks) ----------------
   static const Color tagGreen = success;

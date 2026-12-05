@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -52,15 +54,6 @@ class _YourCircleScreenState extends ConsumerState<YourCircleScreen> {
       : _open('/your-people?tab=followers');
 
   /// Group member -> their profile (with circle data when we have it).
-  void _openMember(CirclePerson p) {
-    final f = ref
-        .read(circleProvider)
-        .friends
-        .where((f) => f.id == p.id)
-        .firstOrNull;
-    context.push('/friend/${p.id}', extra: f);
-  }
-
   Future<void> _reload() async {
     await Future.wait([
       ref.read(circleProvider.notifier).load(),
@@ -114,10 +107,10 @@ class _YourCircleScreenState extends ConsumerState<YourCircleScreen> {
                       for (final g in groups)
                         _GroupRow(
                           group: g,
-                          onTap: () => showGroupSheet(
+                          onTap: () => showEditGroupSheet(
                             context,
                             group: g,
-                            onMember: _openMember,
+                            friends: circle.friends,
                           ),
                         ),
                     ],
@@ -142,28 +135,33 @@ class _YourCircleScreenState extends ConsumerState<YourCircleScreen> {
                   ? AppStrings.noCardsInCircle
                   : AppStrings.nothingMatches,
             )
-          : GridView.builder(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(
-                AppDimens.screenPadding,
-                0,
-                AppDimens.screenPadding,
-                110,
-              ),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 12,
-                mainAxisExtent: 190,
-              ),
-              itemCount: cards.length,
-              itemBuilder: (_, i) => _CardTile(
-                item: cards[i],
-                youToo: CircleCard.isHeldIn(wallet, cards[i].card),
-                onTap: () => showCardHoldersSheet(
-                  context,
+          : LayoutBuilder(
+              builder: (context, box) => GridView.builder(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(
+                  AppDimens.screenPadding,
+                  0,
+                  AppDimens.screenPadding,
+                  110,
+                ),
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  crossAxisSpacing: 12,
+                  mainAxisSpacing: 12,
+                  mainAxisExtent: _CardTile.heightFor(
+                    (box.maxWidth - AppDimens.screenPadding * 2 - 12) / 2,
+                    MediaQuery.textScalerOf(context),
+                  ),
+                ),
+                itemCount: cards.length,
+                itemBuilder: (_, i) => _CardTile(
                   item: cards[i],
-                  onFriend: _openFriend,
+                  youToo: CircleCard.isHeldIn(wallet, cards[i].card),
+                  onTap: () => showCardHoldersSheet(
+                    context,
+                    item: cards[i],
+                    onFriend: _openFriend,
+                  ),
                 ),
               ),
             );
@@ -376,6 +374,22 @@ class _CardTile extends StatelessWidget {
   final bool youToo; // the user has this card too
   final VoidCallback onTap;
 
+  static const double _padding = 10;
+
+  /// Tile height for a tile [width] wide: the art keeps the card ratio, so
+  /// a fixed height overflows on wide phones / large text.
+  static double heightFor(double width, TextScaler text) {
+    double line(double size) => text.scale(size) * 1.35;
+    final art = (width - _padding * 2) / CardArt.ratio;
+    return _padding * 2 +
+        art +
+        10 + // art -> name
+        line(15) + // name
+        line(13) + // bank
+        8 + // bank -> friends
+        math.max(_AvatarStack._size, line(13)); // friends row
+  }
+
   @override
   Widget build(BuildContext context) {
     final CreditCard card = item.card;
@@ -390,7 +404,7 @@ class _CardTile extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(10),
+          padding: const EdgeInsets.all(_padding),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

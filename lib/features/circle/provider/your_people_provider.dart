@@ -103,13 +103,19 @@ class YourPeopleNotifier extends Notifier<YourPeopleState> {
 
   late FollowRepo _repo;
   final _timers = <String, Timer>{};
+
+  /// Something here changed Home's circle (follow, remove, block ...).
+  /// Home is reloaded once, when the screen closes, not after every tap.
+  bool _homeStale = false;
   MessageUtils get _messages => MessageUtils();
 
   @override
   YourPeopleState build() {
     _repo = ref.read(followRepoProvider);
     final repo = _repo;
+    final circle = ref.read(circleProvider.notifier);
     ref.onDispose(() {
+      if (_homeStale) circle.refreshSoon();
       // Leaving the screen inside the undo window still declines.
       for (final entry in _timers.entries) {
         entry.value.cancel();
@@ -162,9 +168,41 @@ class YourPeopleNotifier extends Notifier<YourPeopleState> {
   Future<void> _loadFollowers({required bool more}) => _page(
     get: () => state.followers,
     set: (l) => state = state.copyWith(followers: l),
-    fetch: (c) => _repo.getFollowers(cursor: c),
+    fetch: (c) async {
+      final result = await _repo.getFollowers(cursor: c);
+      if (result.isRight) return result;
+      final page = result.getLeft();
+      return Either.left(
+        FollowPage(
+          items: await _withSharing(page.items),
+          nextCursor: page.nextCursor,
+          total: page.total,
+        ),
+      );
+    },
     more: more,
   );
+
+  /// GET /me/followers doesn't say which cards each follower sees, so
+  /// GET /me/followers/{id}/sharing for each one (in parallel). A failed
+  /// call keeps what the list had for them (or what the page sent).
+  Future<List<Follower>> _withSharing(List<Follower> followers) async {
+    final known = {
+      for (final f in state.followers.items) f.user.id: f.sharedCardIds,
+    };
+    return [
+      for (final f in followers)
+        _repo
+            .getSharing(f.user.id)
+            .then(
+              (r) => r.isLeft
+                  ? f.withSharedCards(r.getLeft().cardIds)
+                  : f.sharedCardIds.isEmpty && known[f.user.id] != null
+                  ? f.withSharedCards(known[f.user.id]!)
+                  : f,
+            ),
+    ].wait;
+  }
 
   Future<void> _loadFollowing({required bool more}) => _page(
     get: () => state.following,
@@ -332,7 +370,12 @@ class YourPeopleNotifier extends Notifier<YourPeopleState> {
   /// Change which cards [follower] sees.
   Future<void> updateSharedCards(Follower follower, List<String> ids) async {
     final id = follower.user.id;
-    final ok = await _run(id, () => _repo.updateSharedCards(id, cardIds: ids));
+    // Which of the user's cards a follower sees doesn't change Home.
+    final ok = await _run(
+      id,
+      () => _repo.updateSharedCards(id, cardIds: ids),
+      homeChanged: false,
+    );
     if (!ok) return;
     _updateFollower(id, (f) => f.withSharedCards(ids));
     _messages.showSuccessMessage(AppStrings.sharedCardsUpdated);
@@ -397,8 +440,9 @@ class YourPeopleNotifier extends Notifier<YourPeopleState> {
   /// Runs [call] with [userId] marked busy. true on success.
   Future<bool> _run(
     String userId,
-    Future<Either<bool, ApiError>> Function() call,
-  ) async {
+    Future<Either<bool, ApiError>> Function() call, {
+    bool homeChanged = true,
+  }) async {
     if (state.busy.contains(userId)) return false;
     state = state.copyWith(busy: {...state.busy, userId});
     final result = await call();
@@ -408,12 +452,12 @@ class YourPeopleNotifier extends Notifier<YourPeopleState> {
       _messages.showErrorMessage(result.getRight().message);
       return false;
     }
-    _refreshHome();
+    if (homeChanged) _refreshHome();
     return true;
   }
 
-  /// Home's circle counts + journey after a follow change.
-  void _refreshHome() => ref.read(circleProvider.notifier).refreshSoon();
+  /// Home's circle counts + journey changed: reloaded when the screen closes.
+  void _refreshHome() => _homeStale = true;
 
   static PagedList<FollowRequest> _without(
     PagedList<FollowRequest> list,

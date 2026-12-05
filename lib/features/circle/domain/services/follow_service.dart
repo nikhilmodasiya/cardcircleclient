@@ -127,6 +127,12 @@ class FollowService {
   Future<Map<String, dynamic>> getFollowers({int limit = 20, String? cursor}) =>
       _page(ApiEndpoints.followers, limit, cursor);
 
+  /// GET /users/{id}/cards: the cards [userId] shares with the user.
+  Future<Map<String, dynamic>> getUserCards(String userId) async {
+    final response = await _dio.get(ApiEndpoints.userCards(userId));
+    return response.data as Map<String, dynamic>;
+  }
+
   /// GET /me/following -> data: { "data": [FollowedUser], "nextCursor" }
   Future<Map<String, dynamic>> getFollowing({int limit = 20, String? cursor}) =>
       _page(ApiEndpoints.following, limit, cursor);

@@ -34,6 +34,7 @@ class CircleState {
 class CircleNotifier extends Notifier<CircleState> {
   CircleRepo get _repo => ref.read(circleRepoProvider);
   Timer? _refreshDebounce;
+  Future<void>? _loading; // the load running now, if any
 
   @override
   CircleState build() {
@@ -44,7 +45,14 @@ class CircleNotifier extends Notifier<CircleState> {
 
   /// Keeps the last circle on screen while fetching and swaps it in one go
   /// (no 0 -> N flicker on Home when coming back to it).
-  Future<void> load() async {
+  /// Calls made while a load runs join it instead of starting another
+  /// (Home and a closing screen both ask for one on the way back).
+  Future<void> load() {
+    _refreshDebounce?.cancel(); // this load covers a pending refreshSoon
+    return _loading ??= _load().whenComplete(() => _loading = null);
+  }
+
+  Future<void> _load() async {
     state = CircleState(
       isLoading: true,
       isLoaded: state.isLoaded,
@@ -59,10 +67,7 @@ class CircleNotifier extends Notifier<CircleState> {
     }
     var summary = result.getLeft();
     if (AppConstants.mockCircleApi) {
-      final (counts, friends) = await (
-        _requestCounts(),
-        _realFriends(),
-      ).wait;
+      final (counts, friends) = await (_requestCounts(), _realFriends()).wait;
       if (!ref.mounted) return;
       final old = state.summary; // keep the last value of a failed call
       summary = CircleSummary(
@@ -112,13 +117,25 @@ class CircleNotifier extends Notifier<CircleState> {
       if (cursor == null) break;
     }
 
+    // /me/following sends only "sharedCardCount": GET /users/{id}/cards for
+    // everyone who shares at least one card (in parallel). A failed call
+    // keeps the count, so the friend still shows "N cards".
+    final cardsById = <String, List<CreditCard>>{};
+    await [
+      for (final f in following)
+        if (f.cards.isEmpty && f.cardCount > 0)
+          follow.getUserCards(f.user.id).then((r) {
+            if (r.isLeft) cardsById[f.user.id] = r.getLeft();
+          }),
+    ].wait;
+
     final followerIds = {for (final f in followers) f.user.id};
     final followingIds = {for (final f in following) f.user.id};
     return [
       for (final f in following)
         _friendOf(
           f.user,
-          cards: f.cards,
+          cards: cardsById[f.user.id] ?? f.cards,
           cardCount: f.cardCount,
           youFollow: true,
           followsYou: followerIds.contains(f.user.id),

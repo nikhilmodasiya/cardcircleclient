@@ -36,6 +36,28 @@ class FriendProfileScreen extends ConsumerStatefulWidget {
 class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
   bool _unfollowing = false;
 
+  /// GET /users/{id}/cards. The circle list only sends a count
+  /// ("sharedCardCount"), not the cards. Null until loaded.
+  List<CreditCard>? _cards;
+  bool _cardsFailed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadCards();
+  }
+
+  Future<void> _loadCards() async {
+    final result = await ref
+        .read(followRepoProvider)
+        .getUserCards(widget.friendId);
+    if (!mounted) return;
+    setState(() {
+      _cardsFailed = result.isRight;
+      _cards = result.isRight ? null : result.getLeft();
+    });
+  }
+
   Future<void> _unfollow(CircleFriend friend) async {
     final ok = await showConfirmDialog(
       context,
@@ -62,10 +84,18 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
     final action = await showActionSheet<bool>(
       context,
       title: friend.name,
+      subtitle: friend.username == null ? null : '@${friend.username}',
+      leading: PersonAvatar(
+        initials: friend.initials,
+        color: friend.color,
+        photoUrl: friend.photoUrl,
+        size: 48,
+      ),
       actions: const [
         SheetAction(
           value: true,
           label: AppStrings.block,
+          subtitle: AppStrings.blockHint,
           icon: Icons.block_rounded,
           isDestructive: true,
         ),
@@ -115,6 +145,10 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
     final friend =
         circle.friends.where((f) => f.id == widget.friendId).firstOrNull ??
         widget.friend;
+    // Fetched cards; the circle's own (if it sent any) until they load or
+    // when the call failed.
+    final cards = _cards ?? friend?.cards ?? const <CreditCard>[];
+    final loadingCards = _cards == null && !_cardsFailed && cards.isEmpty;
 
     return Scaffold(
       body: SafeArea(
@@ -137,7 +171,10 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
                     ),
                   ),
                   const SizedBox(height: 20),
-                  _Header(friend: friend),
+                  _Header(
+                    friend: friend,
+                    cardCount: _cards?.length ?? friend.shownCardCount,
+                  ),
                   const SizedBox(height: 18),
                   Align(
                     alignment: Alignment.centerLeft,
@@ -149,13 +186,18 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
                   const SizedBox(height: 30),
                   _CardsTitle(
                     name: friend.firstName,
-                    count: friend.cards.length,
-                    inCommon: friend.cards
+                    count: _cards?.length ?? friend.shownCardCount,
+                    inCommon: cards
                         .where((c) => CircleCard.isHeldIn(wallet, c))
                         .length,
                   ),
                   const SizedBox(height: 12),
-                  if (friend.cards.isEmpty)
+                  if (loadingCards)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 32),
+                      child: Center(child: CircularProgressIndicator()),
+                    )
+                  else if (cards.isEmpty)
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: 32),
                       child: Text(
@@ -167,7 +209,7 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
                         ),
                       ),
                     ),
-                  for (final card in friend.cards) ...[
+                  for (final card in cards) ...[
                     _FriendCardTile(
                       card: card,
                       youHaveIt: CircleCard.isHeldIn(wallet, card),
@@ -204,13 +246,14 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
 
 /// Big rounded-square avatar, name and "@riyaspends · 4 cards".
 class _Header extends StatelessWidget {
-  const _Header({required this.friend});
+  const _Header({required this.friend, required this.cardCount});
 
   final CircleFriend friend;
+  final int cardCount;
 
   @override
   Widget build(BuildContext context) {
-    final n = friend.cards.length;
+    final n = cardCount;
     return Row(
       children: [
         ClipRRect(

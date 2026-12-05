@@ -6,7 +6,8 @@ plugins {
 
 android {
     namespace = "com.example.cardcircleclient"
-    compileSdk = flutter.compileSdkVersion
+    // permission_handler_android needs 37+ (targetSdk stays Flutter's default).
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

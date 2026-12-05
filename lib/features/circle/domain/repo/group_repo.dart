@@ -7,7 +7,6 @@ import '../../models/group.dart';
 import '../services/group_service.dart';
 
 /// REPO for groups of people the user follows. Never throws.
-/// No screen uses it yet (waiting for the groups design).
 abstract class GroupRepo {
   /// [idempotencyKey]: make one with GroupService.newIdempotencyKey() per
   /// "Create" tap and pass the same key when retrying it.
@@ -21,6 +20,16 @@ abstract class GroupRepo {
   Future<Either<List<CircleGroup>, ApiError>> getGroups();
 
   Future<Either<GroupDetail, ApiError>> getGroup(String id);
+
+  /// New name and the full member list.
+  /// Error code ApiError.notFollowing -> error.userIds can't be added.
+  Future<Either<bool, ApiError>> updateGroup(
+    String id, {
+    required String name,
+    required List<String> memberIds,
+  });
+
+  Future<Either<bool, ApiError>> deleteGroup(String id);
 }
 
 class ApiGroupRepo implements GroupRepo {
@@ -53,6 +62,20 @@ class ApiGroupRepo implements GroupRepo {
     () => _service.getGroup(id),
     (json) => GroupDetail.fromJson(dataOf(json)),
   );
+
+  @override
+  Future<Either<bool, ApiError>> updateGroup(
+    String id, {
+    required String name,
+    required List<String> memberIds,
+  }) => apiCall(
+    () => _service.updateGroup(id, name: name, memberIds: memberIds),
+    (_) => true,
+  );
+
+  @override
+  Future<Either<bool, ApiError>> deleteGroup(String id) =>
+      apiCall(() => _service.deleteGroup(id), (_) => true);
 }
 
 final groupRepoProvider = Provider<GroupRepo>((ref) {

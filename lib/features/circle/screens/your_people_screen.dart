@@ -88,27 +88,42 @@ class _YourPeopleScreenState extends ConsumerState<YourPeopleScreen> {
   }
 
   /// Tap a follower: change what they see, remove them, block them.
-  Future<void> _followerMenu(Follower f) async {
+  Future<void> _followerMenu(
+    Follower f, {
+    required int shared,
+    required int total,
+  }) async {
     final action = await showActionSheet<_PersonAction>(
       context,
       title: f.user.displayName,
+      subtitle: [
+        if (f.user.username != null) '@${f.user.username}',
+        shared == 0
+            ? AppStrings.seesNoCards
+            : '${AppStrings.seesCardsA}$shared ${AppStrings.of} $total '
+                  '${total == 1 ? AppStrings.cardOne : AppStrings.cardMany}',
+      ].join(' · '),
+      leading: _avatar(f.user),
       actions: [
         SheetAction(
           value: _PersonAction.changeCards,
           label:
               '${AppStrings.changeWhatSees}${f.user.firstName}'
               '${AppStrings.sees}',
+          subtitle: AppStrings.changeWhatSeesHint,
           icon: Icons.visibility_outlined,
         ),
         const SheetAction(
           value: _PersonAction.remove,
           label: AppStrings.removeFollower,
+          subtitle: AppStrings.removeFollowerHint,
           icon: Icons.person_remove_outlined,
           isDestructive: true,
         ),
         const SheetAction(
           value: _PersonAction.block,
           label: AppStrings.block,
+          subtitle: AppStrings.blockHint,
           icon: Icons.block_rounded,
           isDestructive: true,
         ),
@@ -139,15 +154,19 @@ class _YourPeopleScreenState extends ConsumerState<YourPeopleScreen> {
     final action = await showActionSheet<_PersonAction>(
       context,
       title: f.user.displayName,
+      subtitle: _subtitle(f.user, cards: f.cardCount),
+      leading: _avatar(f.user),
       actions: const [
         SheetAction(
           value: _PersonAction.unfollow,
           label: AppStrings.unfollow,
+          subtitle: AppStrings.unfollowHint,
           icon: Icons.person_remove_outlined,
         ),
         SheetAction(
           value: _PersonAction.block,
           label: AppStrings.block,
+          subtitle: AppStrings.blockHint,
           icon: Icons.block_rounded,
           isDestructive: true,
         ),
@@ -361,7 +380,7 @@ class _YourPeopleScreenState extends ConsumerState<YourPeopleScreen> {
     final user = f.user;
     return _PersonTile(
       key: ValueKey('fol-${user.id}'),
-      onTap: () => _followerMenu(f),
+      onTap: () => _followerMenu(f, shared: shared, total: total),
       person: user,
       subtitle: _subtitle(user),
       trailing: [
@@ -461,6 +480,13 @@ class _YourPeopleScreenState extends ConsumerState<YourPeopleScreen> {
   }
 
   /// "@riyaspends · 4 cards" (card count only when known).
+  static Widget _avatar(CirclePerson p) => PersonAvatar(
+    initials: p.initials,
+    color: p.color,
+    photoUrl: p.photoUrl,
+    size: 48,
+  );
+
   static String _subtitle(CirclePerson p, {int? cards}) {
     final count = cards ?? p.cardCount;
     return [

@@ -40,6 +40,33 @@ class GroupService {
     return response.data as Map<String, dynamic>;
   }
 
+  /// PATCH /me/groups/{id} body: { "name", "memberIds" } (the full new
+  /// member list) -> data: GroupDetail (or the group).
+  /// TODO: confirm with the backend; the route isn't on staging yet.
+  Future<Map<String, dynamic>> updateGroup(
+    String id, {
+    required String name,
+    required List<String> memberIds,
+  }) async {
+    final response = await _dio.patch(
+      ApiEndpoints.group(id),
+      data: {'name': name, 'memberIds': memberIds},
+    );
+    return _body(response);
+  }
+
+  /// DELETE /me/groups/{id}.
+  Future<Map<String, dynamic>> deleteGroup(String id) async {
+    final response = await _dio.delete(ApiEndpoints.group(id));
+    return _body(response);
+  }
+
+  /// May answer with an empty body (204).
+  static Map<String, dynamic> _body(Response<dynamic> response) =>
+      response.data is Map<String, dynamic>
+      ? response.data as Map<String, dynamic>
+      : {'success': true};
+
   /// Random 128-bit hex key for [createGroup].
   static String newIdempotencyKey() {
     final random = Random.secure();

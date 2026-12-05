@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/app_colors.dart' show AppColors;
 import '../../../app/app_strings.dart' show AppStrings;
 import '../../../core/error/api_error.dart';
+import '../../../core/utils/message_utils.dart' show MessageUtils;
+import '../../../shared/confirm_dialog.dart' show showConfirmDialog;
 import '../../../shared/custom_button.dart' show CustomButton;
 import '../domain/services/group_service.dart' show GroupService;
 import '../models/circle_person.dart';
@@ -19,7 +21,17 @@ String peopleCount(int n) =>
 Future<void> showNewGroupSheet(
   BuildContext context, {
   required List<CircleFriend> friends,
-}) {
+}) => _showSheet(context, _GroupFormSheet(friends: friends));
+
+/// Tap a group: rename it, change its members (PATCH /me/groups/{id}) or
+/// delete it (DELETE /me/groups/{id}).
+Future<void> showEditGroupSheet(
+  BuildContext context, {
+  required CircleGroup group,
+  required List<CircleFriend> friends,
+}) => _showSheet(context, _GroupFormSheet(friends: friends, group: group));
+
+Future<void> _showSheet(BuildContext context, Widget sheet) {
   return showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
@@ -28,27 +40,60 @@ Future<void> showNewGroupSheet(
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
     ),
-    builder: (_) => _NewGroupSheet(friends: friends),
+    builder: (_) => sheet,
   );
 }
 
-class _NewGroupSheet extends ConsumerStatefulWidget {
-  const _NewGroupSheet({required this.friends});
+/// New group, or edit [group] when given.
+class _GroupFormSheet extends ConsumerStatefulWidget {
+  const _GroupFormSheet({required this.friends, this.group});
 
   final List<CircleFriend> friends;
+  final CircleGroup? group;
 
   @override
-  ConsumerState<_NewGroupSheet> createState() => _NewGroupSheetState();
+  ConsumerState<_GroupFormSheet> createState() => _GroupFormSheetState();
 }
 
-class _NewGroupSheetState extends ConsumerState<_NewGroupSheet> {
-  final _name = TextEditingController();
+class _GroupFormSheetState extends ConsumerState<_GroupFormSheet> {
+  late final _name = TextEditingController(text: widget.group?.name);
   final _selected = <String>{};
   bool _saving = false;
+  bool _deleting = false;
   String? _error;
 
-  /// One key per attempt; kept across retries of the same group.
+  /// Edit: the group's members, loaded from GET /me/groups/{id}.
+  bool _loading = false;
+  List<CircleFriend> _members = const [];
+  Set<String> _initialIds = const {};
+
+  /// New group: one key per attempt; kept across retries of the same group.
   String _key = GroupService.newIdempotencyKey();
+
+  bool get _isEdit => widget.group != null;
+  bool get _busy => _saving || _deleting;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_isEdit) _loadMembers();
+  }
+
+  Future<void> _loadMembers() async {
+    setState(() => _loading = true);
+    final detail = await ref
+        .read(groupsProvider.notifier)
+        .detail(widget.group!.id);
+    if (!mounted) return;
+    setState(() {
+      _loading = false;
+      if (detail == null) return;
+      _members = [for (final m in detail.members) _friendOf(m.user)];
+      _initialIds = {for (final m in _members) m.id};
+      _selected.addAll(_initialIds);
+      if (_name.text.trim().isEmpty) _name.text = detail.group.name;
+    });
+  }
 
   @override
   void dispose() {
@@ -64,6 +109,11 @@ class _NewGroupSheetState extends ConsumerState<_NewGroupSheet> {
       ? AppStrings.pickTwoPeople
       : AppStrings.nameTheGroup;
 
+  bool get _changed =>
+      _name.text.trim() != widget.group?.name ||
+      _selected.length != _initialIds.length ||
+      !_selected.containsAll(_initialIds);
+
   void _toggle(String id) => setState(() {
     _selected.contains(id) ? _selected.remove(id) : _selected.add(id);
     _key = GroupService.newIdempotencyKey(); // different request now
@@ -71,20 +121,31 @@ class _NewGroupSheetState extends ConsumerState<_NewGroupSheet> {
   });
 
   Future<void> _done() async {
-    if (!_ok || _saving) return;
+    if (!_ok || _busy) return;
+    if (_isEdit && !_changed) {
+      Navigator.of(context).pop();
+      return;
+    }
     setState(() {
       _saving = true;
       _error = null;
     });
-    final error = await ref
-        .read(groupsProvider.notifier)
-        .create(
-          name: _name.text.trim(),
-          memberIds: _selected.toList(),
-          idempotencyKey: _key,
-        );
+    final groups = ref.read(groupsProvider.notifier);
+    final name = _name.text.trim();
+    final error = _isEdit
+        ? await groups.update(
+            widget.group!.id,
+            name: name,
+            memberIds: _selected.toList(),
+          )
+        : await groups.create(
+            name: name,
+            memberIds: _selected.toList(),
+            idempotencyKey: _key,
+          );
     if (!mounted) return;
     if (error == null) {
+      if (_isEdit) MessageUtils().showSuccessMessage(AppStrings.groupUpdated);
       Navigator.of(context).pop();
       return;
     }
@@ -92,7 +153,7 @@ class _NewGroupSheetState extends ConsumerState<_NewGroupSheet> {
       _saving = false;
       if (error.code == ApiError.notFollowing && error.userIds.isNotEmpty) {
         final names = [
-          for (final f in widget.friends)
+          for (final f in _people)
             if (error.userIds.contains(f.id)) f.firstName,
         ];
         _selected.removeAll(error.userIds);
@@ -104,14 +165,58 @@ class _NewGroupSheetState extends ConsumerState<_NewGroupSheet> {
     });
   }
 
-  @override
-  Widget build(BuildContext context) {
-    // People the user follows first; followers they don't follow can't be
-    // added (NOT_FOLLOWING) and are shown greyed out.
-    final friends = [
+  Future<void> _delete() async {
+    if (_busy) return;
+    final ok = await showConfirmDialog(
+      context,
+      title: AppStrings.deleteGroupTitle,
+      message: AppStrings.deleteGroupBody,
+      confirmLabel: AppStrings.deleteGroup,
+      icon: Icons.delete_outline_rounded,
+    );
+    if (!ok || !mounted) return;
+    setState(() {
+      _deleting = true;
+      _error = null;
+    });
+    final error = await ref
+        .read(groupsProvider.notifier)
+        .delete(widget.group!.id);
+    if (!mounted) return;
+    if (error == null) {
+      MessageUtils().showSuccessMessage(AppStrings.groupDeleted);
+      Navigator.of(context).pop();
+      return;
+    }
+    setState(() {
+      _deleting = false;
+      _error = error.message;
+    });
+  }
+
+  /// People the user follows first, then members no longer in the circle
+  /// list (still shown so they can be removed), then followers the user
+  /// doesn't follow (greyed out: they can't be added, NOT_FOLLOWING).
+  List<CircleFriend> get _people {
+    final ids = {for (final f in widget.friends) f.id};
+    return [
       ...widget.friends.where((f) => f.youFollow),
+      ..._members.where((m) => !ids.contains(m.id)),
       ...widget.friends.where((f) => !f.youFollow),
     ];
+  }
+
+  static CircleFriend _friendOf(CirclePerson p) => CircleFriend(
+    id: p.id,
+    name: p.displayName,
+    username: p.username,
+    photoUrl: p.photoUrl,
+    cards: const [],
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final people = _people;
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.only(
@@ -122,14 +227,14 @@ class _NewGroupSheetState extends ConsumerState<_NewGroupSheet> {
             maxHeight: MediaQuery.sizeOf(context).height * 0.85,
           ),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text(
-                  AppStrings.newGroup,
-                  style: TextStyle(
+                Text(
+                  _isEdit ? AppStrings.editGroup : AppStrings.newGroup,
+                  style: const TextStyle(
                     color: AppColors.textHeading,
                     fontSize: 22,
                     fontWeight: FontWeight.w800,
@@ -139,6 +244,7 @@ class _NewGroupSheetState extends ConsumerState<_NewGroupSheet> {
                 const _Label(AppStrings.groupName),
                 TextField(
                   controller: _name,
+                  enabled: !_busy,
                   textCapitalization: TextCapitalization.sentences,
                   onChanged: (_) => setState(() {}),
                   style: const TextStyle(
@@ -156,6 +262,7 @@ class _NewGroupSheetState extends ConsumerState<_NewGroupSheet> {
                     ),
                     border: _border(AppColors.borderColor),
                     enabledBorder: _border(AppColors.borderColor),
+                    disabledBorder: _border(AppColors.borderColor),
                     focusedBorder: _border(AppColors.primaryColor),
                   ),
                 ),
@@ -177,7 +284,12 @@ class _NewGroupSheetState extends ConsumerState<_NewGroupSheet> {
                     ),
                   ],
                 ),
-                if (friends.isEmpty)
+                if (_loading)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 32),
+                    child: Center(child: CircularProgressIndicator()),
+                  )
+                else if (people.isEmpty)
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 12),
                     child: Text(
@@ -187,35 +299,23 @@ class _NewGroupSheetState extends ConsumerState<_NewGroupSheet> {
                   )
                 else
                   Flexible(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: AppColors.borderColor),
-                      ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(16),
-                        child: ListView.separated(
-                          shrinkWrap: true,
-                          padding: EdgeInsets.zero,
-                          itemCount: friends.length,
-                          separatorBuilder: (_, _) => const Divider(
-                            height: 1,
-                            indent: 62,
-                            color: AppColors.dividerColor,
-                          ),
-                          itemBuilder: (_, i) {
-                            final f = friends[i];
-                            return _PickRow(
-                              friend: f,
-                              selected: _selected.contains(f.id),
-                              onTap: _saving || !f.youFollow
-                                  ? null
-                                  : () => _toggle(f.id),
-                            );
-                          },
-                        ),
-                      ),
+                    child: ListView.builder(
+                      shrinkWrap: true,
+                      padding: EdgeInsets.zero,
+                      itemCount: people.length,
+                      itemBuilder: (_, i) {
+                        final f = people[i];
+                        // Members stay toggleable even if the circle list
+                        // no longer marks them as followed.
+                        final canPick =
+                            f.youFollow || _initialIds.contains(f.id);
+                        return _PickRow(
+                          friend: f,
+                          canPick: canPick,
+                          selected: _selected.contains(f.id),
+                          onTap: _busy || !canPick ? null : () => _toggle(f.id),
+                        );
+                      },
                     ),
                   ),
                 if (_error != null) ...[
@@ -233,10 +333,35 @@ class _NewGroupSheetState extends ConsumerState<_NewGroupSheet> {
                   cMargin: EdgeInsets.zero,
                   borderRadius: 14,
                   text: _buttonText,
-                  isEnabled: _ok,
+                  isEnabled: _ok && !_loading && !_deleting,
                   showLoader: _saving,
                   action: _done,
                 ),
+                if (_isEdit)
+                  TextButton(
+                    onPressed: _busy ? null : _delete,
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppColors.error,
+                      minimumSize: const Size.fromHeight(44),
+                    ),
+                    child: _deleting
+                        ? const SizedBox.square(
+                            dimension: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: AppColors.error,
+                            ),
+                          )
+                        : const Text(
+                            AppStrings.deleteGroup,
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                  )
+                else
+                  const SizedBox(height: 8),
               ],
             ),
           ),
@@ -251,30 +376,34 @@ class _NewGroupSheetState extends ConsumerState<_NewGroupSheet> {
   );
 }
 
+/// Avatar, name, "@username" and a square check on the right.
 class _PickRow extends StatelessWidget {
   const _PickRow({
     required this.friend,
+    required this.canPick,
     required this.selected,
     required this.onTap,
   });
 
   final CircleFriend friend;
+  final bool canPick;
   final bool selected;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final sub = !friend.youFollow
+    final sub = !canPick
         ? AppStrings.followBackToAdd
         : friend.username != null
         ? '@${friend.username}'
         : null;
     return Opacity(
-      opacity: friend.youFollow ? 1 : 0.5,
+      opacity: canPick ? 1 : 0.5,
       child: InkWell(
         onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+          padding: const EdgeInsets.symmetric(vertical: 8),
           child: Row(
             children: [
               PersonAvatar(
@@ -309,7 +438,7 @@ class _PickRow extends StatelessWidget {
                   ],
                 ),
               ),
-              if (friend.youFollow) _Check(on: selected),
+              if (canPick) _Check(on: selected),
             ],
           ),
         ),
@@ -318,6 +447,7 @@ class _PickRow extends StatelessWidget {
   }
 }
 
+/// Rounded-square checkbox.
 class _Check extends StatelessWidget {
   const _Check({required this.on});
 
@@ -330,7 +460,7 @@ class _Check extends StatelessWidget {
       width: 24,
       height: 24,
       decoration: BoxDecoration(
-        shape: BoxShape.circle,
+        borderRadius: BorderRadius.circular(7),
         color: on ? AppColors.primaryColor : AppColors.transparent,
         border: Border.all(
           color: on ? AppColors.primaryColor : AppColors.borderColor,
@@ -359,178 +489,6 @@ class _Label extends StatelessWidget {
           color: AppColors.textPrimary,
           fontSize: 13,
           fontWeight: FontWeight.w700,
-        ),
-      ),
-    );
-  }
-}
-
-/// Tap a group: its members (GET /me/groups/{id}).
-/// Tapping a member closes the sheet and calls [onMember].
-Future<void> showGroupSheet(
-  BuildContext context, {
-  required CircleGroup group,
-  required ValueChanged<CirclePerson> onMember,
-}) {
-  return showModalBottomSheet<void>(
-    context: context,
-    showDragHandle: true,
-    isScrollControlled: true,
-    backgroundColor: AppColors.backgroundColor,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-    ),
-    builder: (_) => _GroupSheet(group: group, onMember: onMember),
-  );
-}
-
-class _GroupSheet extends ConsumerStatefulWidget {
-  const _GroupSheet({required this.group, required this.onMember});
-
-  final CircleGroup group;
-  final ValueChanged<CirclePerson> onMember;
-
-  @override
-  ConsumerState<_GroupSheet> createState() => _GroupSheetState();
-}
-
-class _GroupSheetState extends ConsumerState<_GroupSheet> {
-  late final Future<GroupDetail?> _detail = ref
-      .read(groupsProvider.notifier)
-      .detail(widget.group.id);
-
-  @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(context).height * 0.7,
-        ),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-          child: FutureBuilder<GroupDetail?>(
-            future: _detail,
-            builder: (context, snap) {
-              final detail = snap.data;
-              final members = detail?.members ?? const <GroupMember>[];
-              final count = detail?.members.length ?? widget.group.memberCount;
-              return Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    detail?.group.name ?? widget.group.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.textHeading,
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  Text(
-                    peopleCount(count),
-                    style: const TextStyle(
-                      color: AppColors.textHint,
-                      fontSize: 14,
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  if (snap.connectionState != ConnectionState.done)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 32),
-                      child: Center(child: CircularProgressIndicator()),
-                    )
-                  else if (members.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 24),
-                      child: Text(
-                        AppStrings.noMembers,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: AppColors.textHint,
-                          fontSize: 14,
-                        ),
-                      ),
-                    )
-                  else
-                    Flexible(
-                      child: ListView(
-                        shrinkWrap: true,
-                        children: [
-                          for (final m in members)
-                            _MemberRow(
-                              member: m,
-                              onTap: () {
-                                Navigator.of(context).pop();
-                                widget.onMember(m.user);
-                              },
-                            ),
-                        ],
-                      ),
-                    ),
-                ],
-              );
-            },
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _MemberRow extends StatelessWidget {
-  const _MemberRow({required this.member, required this.onTap});
-
-  final GroupMember member;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = member.user;
-    final n = member.sharedCardCount;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Row(
-          children: [
-            PersonAvatar(
-              initials: p.initials,
-              color: p.color,
-              photoUrl: p.photoUrl,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    p.displayName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.textHeading,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  Text(
-                    [
-                      if (p.username != null) '@${p.username}',
-                      '$n ${n == 1 ? AppStrings.cardOne : AppStrings.cardMany}',
-                    ].join(' · '),
-                    style: const TextStyle(
-                      color: AppColors.textHint,
-                      fontSize: 13,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const Icon(Icons.chevron_right_rounded, color: AppColors.textHint),
-          ],
         ),
       ),
     );

@@ -20,6 +20,8 @@ class ApiEndpoints {
 
   // Follow
   static String follow(String userId) => '/users/$userId/follow'; // POST/DEL
+  static String userCards(String userId) =>
+      '/users/$userId/cards'; // GET their cards shared with the user
   static const String followRequests = '/me/follow-requests'; // GET
   static String acceptFollowRequest(String userId) =>
       '/me/follow-requests/$userId/accept'; // POST
@@ -39,7 +41,9 @@ class ApiEndpoints {
 
   // Groups (of people the user follows)
   static const String groups = '/me/groups'; // GET list, POST create
-  static String group(String id) => '/me/groups/$id'; // GET with members
+  // GET with members; PATCH { name, memberIds }; DELETE.
+  // TODO: PATCH / DELETE are not on staging yet ("No route"); confirm.
+  static String group(String id) => '/me/groups/$id';
 
   // Invite
   static const String invite = '/me/invite'; // GET { code, link, message }

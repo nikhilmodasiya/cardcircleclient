@@ -52,6 +52,51 @@ class GroupsNotifier extends Notifier<GroupsState> {
     }, (error) => error);
   }
 
+  /// PATCH /me/groups/{id}. Returns null on success, else the error.
+  Future<ApiError?> update(
+    String id, {
+    required String name,
+    required List<String> memberIds,
+  }) async {
+    final result = await _repo.updateGroup(
+      id,
+      name: name,
+      memberIds: memberIds,
+    );
+    if (!ref.mounted) return null;
+    return result.fold((_) {
+      state = GroupsState(
+        isLoaded: true,
+        groups: [
+          for (final g in state.groups)
+            g.id == id
+                ? CircleGroup(
+                    id: g.id,
+                    name: name,
+                    memberCount: memberIds.length,
+                    createdAt: g.createdAt,
+                  )
+                : g,
+        ],
+      );
+      load(); // server copy
+      return null;
+    }, (error) => error);
+  }
+
+  /// DELETE /me/groups/{id}. Returns null on success, else the error.
+  Future<ApiError?> delete(String id) async {
+    final result = await _repo.deleteGroup(id);
+    if (!ref.mounted) return null;
+    return result.fold((_) {
+      state = GroupsState(
+        isLoaded: true,
+        groups: state.groups.where((g) => g.id != id).toList(),
+      );
+      return null;
+    }, (error) => error);
+  }
+
   /// GET /me/groups/{id}; null on error (message shown).
   Future<GroupDetail?> detail(String id) async {
     final result = await _repo.getGroup(id);

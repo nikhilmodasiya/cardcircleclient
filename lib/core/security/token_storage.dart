@@ -1,6 +1,7 @@
 import 'dart:convert' show base64Url, jsonDecode, jsonEncode;
 import 'dart:math' show Random;
 
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
@@ -71,11 +72,24 @@ class TokenStorage {
     return id;
   }
 
+  /// Never throws: logout must reach the login screen even when the
+  /// Keychain fails (e.g. -25291 "No keychain is available" on a full disk).
+  /// A key that couldn't be deleted is caught later: its token is already
+  /// revoked on the server, so the next call fails to refresh -> login.
   Future<void> clear() async {
-    await _storage.delete(key: _accessKey);
-    await _storage.delete(key: _refreshKey);
-    await _storage.delete(key: _profileCompleteKey);
-    await clearContactsSync();
+    for (final key in [
+      _accessKey,
+      _refreshKey,
+      _profileCompleteKey,
+      _contactsTokenKey,
+      _contactsPhonesKey,
+    ]) {
+      try {
+        await _storage.delete(key: key);
+      } catch (e) {
+        debugPrint('TokenStorage.clear: could not delete $key: $e');
+      }
+    }
   }
 }
 

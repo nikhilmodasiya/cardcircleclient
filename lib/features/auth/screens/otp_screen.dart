@@ -20,10 +20,13 @@ class OtpScreen extends ConsumerWidget {
     final auth = ref.watch(authProvider);
     final authNotifier = ref.read(authProvider.notifier);
     final mobile = authNotifier.mobileController.text;
-    // "+91 98765 43210"
-    final phone = mobile.length == AppConstants.mobileNumberLength
-        ? '${AppConstants.indiaDialCode} ${mobile.substring(0, 5)} ${mobile.substring(5)}'
-        : '${AppConstants.indiaDialCode} $mobile';
+    // "+91 ••••• •3210": only the last 4 digits are shown.
+    final masked = mobile.length > 4
+        ? '•' * (mobile.length - 4) + mobile.substring(mobile.length - 4)
+        : mobile;
+    final phone = masked.length == AppConstants.mobileNumberLength
+        ? '${AppConstants.indiaDialCode} ${masked.substring(0, 5)} ${masked.substring(5)}'
+        : '${AppConstants.indiaDialCode} $masked';
 
     return Scaffold(
       body: SafeArea(

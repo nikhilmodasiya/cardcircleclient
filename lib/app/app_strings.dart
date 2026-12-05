@@ -321,6 +321,13 @@ class AppStrings {
 
   // Remove follower / block
   static const String removeFollower = 'Remove follower';
+  static const String removeFollowerHint =
+      "They stop seeing your cards. They won't be told.";
+  static const String blockHint = "You can't see or find each other";
+  static const String unfollowHint = 'You stop seeing their cards';
+  static const String changeWhatSeesHint = 'Pick which of your cards they see';
+  static const String seesCardsA = 'Sees '; // "Sees 2 of 4 cards"
+  static const String seesNoCards = 'Sees none of your cards';
   static const String removeFollowerTitle = 'Remove this follower?';
   static const String removeFollowerBody =
       "They will stop seeing your cards. They won't be told.";
@@ -377,6 +384,13 @@ class AppStrings {
   static const String pickTwoPeople = 'Pick at least 2 people';
   static const String nameTheGroup = 'Name the group';
   static const String groupCreated = 'Group created';
+  static const String editGroup = 'Edit group';
+  static const String deleteGroup = 'Delete group';
+  static const String deleteGroupTitle = 'Delete this group?';
+  static const String deleteGroupBody =
+      'Only the group goes. You keep following everyone in it.';
+  static const String groupUpdated = 'Group updated';
+  static const String groupDeleted = 'Group deleted';
   static const String personOne = 'person';
   static const String personMany = 'people';
   static const String noMembers = 'No one in this group yet.';
